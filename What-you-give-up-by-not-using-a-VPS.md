@@ -11,23 +11,22 @@ tags: vps, ar, gps, webxr
 
 A visual positioning service localises a phone by matching what its camera
 sees against a pre-built 3D map of a place. Where one exists and is current,
-it is excellent — centimetre-class, near-instant, and unbothered by the
-multipath that ruins GNSS between tall buildings.
+it is excellent — decimetre-class or better, near-instant, and unbothered by
+the multipath that ruins GNSS between tall buildings.
 
 This project does not use one. That is a trade, not an oversight, and the
 trade is worth stating from the losing side first.
 
 ## What you actually give up
 
-**Accuracy, by an order of magnitude.** A good VPS fix is centimetre-class.
-GPS↔AR fusion is sub-metre. If your content must align to a doorframe or a
+**Accuracy, by an order of magnitude.** A good VPS fix is decimetre-class or
+better. GPS↔AR fusion is sub-metre. If your content must align to a doorframe or a
 piece of machinery, no amount of sensor fusion closes that gap, and you should
 use a VPS.
 
 **Instant convergence.** A VPS localises from a single good camera frame. A
-fusion approach needs the user to move before the estimate tightens —
-roughly fifteen seconds of walking in representative outdoor conditions. The
-first moments of a session are the weakest, which is exactly when a sceptical
+fusion approach needs the user to move before the estimate tightens, so the
+first moments of a session are its weakest — which is exactly when a sceptical
 user is judging you.
 
 **Recovery after failure.** If a VPS-localised session drifts, another
@@ -41,8 +40,9 @@ selling something.
 ## What you get in exchange
 
 **Coverage that is not somebody else's product decision.** A VPS works where
-the provider has mapped. That means dense urban cores in large cities, and
-increasingly not much else. Woods, farmland, mountain paths, a festival site
+the provider has mapped. Those footprints are large and growing — the major one
+tracks street-level imagery across many countries — but they are still a map
+someone else chose to make, and they thin out fast away from roads. Woods, farmland, mountain paths, a festival site
 in a field, a private industrial yard, the back half of a large park — these
 are unmapped, and they are precisely where "location-based experience" is
 often most interesting. Device-only localisation works identically in all of
@@ -51,8 +51,11 @@ them, because the only infrastructure it needs is the sky.
 **No network dependency.** VPS localisation is a round trip: upload imagery,
 wait, receive a pose. Rural connectivity is exactly correlated with the places
 a VPS has not mapped, so the failure modes stack. GPS and AR odometry are both
-on-device. The whole alignment computation is local — an experience can run
-with no connectivity at all once loaded.
+on-device, and the whole alignment computation is local: no positioning service,
+no round trip, nothing to be offline *from*. (The page itself is a different
+matter — these apps are not currently offline-capable in the
+service-worker sense, so "loaded once, then no network" is a property of the
+positioning, not yet of the app.)
 
 **No per-place preparation.** A VPS map is an asset someone must create and
 maintain. If the place changes — scaffolding, seasonal foliage, a repaint —
@@ -79,10 +82,12 @@ afford:
   covers it, and covers it everywhere.
 - **You need first-frame precision but your site is unmapped?** There is a
   third option that is easy to overlook: put a printed marker at a surveyed
-  spot. A QR code whose real-world pose you know seeds the alignment
+  spot. A QR code whose real-world pose you know can seed the alignment
   immediately, and ordinary GPS keeps refining it as the user walks away from
-  the marker. You get VPS-like immediacy with none of the coverage
-  dependency — at the cost of physically placing something.
+  the marker. That trades the coverage dependency for the cost of physically
+  placing and surveying something. One caveat before you plan around it: here
+  the marker-seeding components are implemented and tested, but no shipping app
+  wires them together yet.
 
 ## The honest summary
 

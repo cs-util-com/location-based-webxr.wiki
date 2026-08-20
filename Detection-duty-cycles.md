@@ -43,6 +43,11 @@ Three consequences, in increasing order of severity:
 
 Almost nothing, because of what is on the other side of the calculation.
 
+(The camera does not really hand you sixty usable frames a second either —
+30 fps is the common delivery rate on Android, and the scheduler's own guidance
+targets something like 5–10 Hz for QR. The 60 in the heading is the number
+people reach for, which is precisely the habit worth breaking.)
+
 A person pointing a phone at a printed code holds it there for a second or
 more — they are aiming, deliberately. At 10 Hz you get ten chances at that
 code. At 60 Hz you get sixty chances at the same code, in which the phone has
@@ -60,8 +65,10 @@ rather than implicit in whoever wrote the frame loop. Detection runs at a
 target rate, and the rate is a property of the app rather than of the hardware
 it happens to be running on.
 
-Making it a first-class object has a second benefit: the rate becomes
-adaptive. Reasonable policies fall out naturally:
+Making it a first-class object is also what would let the rate become
+**adaptive**. The shipped scheduler takes one interval and keeps it — there is
+no mode switch today — but the reason to have an object rather than a bare
+constant is that these policies become expressible:
 
 - **Search mode** — no marker seen recently. Detect at a moderate rate; the
   user may be aiming at one.
@@ -72,7 +79,9 @@ adaptive. Reasonable policies fall out naturally:
   not at all. In an experience where the code is only used for onboarding,
   detection can stop entirely once the alignment is seeded.
 
-That last case is a large saving that a fixed-rate design cannot express.
+That last case is a large saving, and it is the one that argues for building
+the mode switch: a single fixed interval cannot express "stop looking once the
+alignment is seeded".
 
 ## Pair it with a quality gate
 
@@ -82,8 +91,12 @@ whether **this particular frame** is worth processing at all.
 The framework's image-quality gate (sharpness and luminance metrics feeding a
 drop/retry verdict) answers it: a motion-blurred or near-black frame will not
 yield a good detection, so discarding it before the expensive work is pure
-profit. Together the two mean the detector runs at a sensible cadence *and*
-only on frames with something to find.
+profit.
+
+Worth being precise, since the two components live in the same framework and it
+would be easy to assume they are wired together: today the quality gate runs in
+the recorder's capture path, not in front of the detector. Pairing them is the
+obvious next step rather than a description of what happens now.
 
 ## The general rule
 

@@ -41,8 +41,8 @@ stops being visible almost immediately.
 The better design feeds the marker-derived position into the **same** fusion
 pipeline as GPS, as an observation with much higher confidence:
 
-- At the first frame, the marker pins the GPS↔AR alignment correctly. No
-  waiting for fifteen seconds of walking.
+- At the first frame, the marker pins the GPS↔AR alignment correctly, with no
+  waiting for the estimator to accumulate evidence from walking.
 - As the user walks away, ordinary GPS observations keep arriving and keep
   refining the fit, so the alignment stays honest as they roam far past the
   marker.
@@ -53,6 +53,15 @@ pipeline as GPS, as an observation with much higher confidence:
 marker's known geo-pose into GPS-shaped observations the fusion consumes. The
 alignment code does not need a special case for markers; it needs good
 observations, and this produces them.
+
+**Status, stated plainly: this is a set of tested building blocks, not a
+feature you can switch on today.** Detection, the pose solver, the size
+measurement from depth, the stability window and the vote builder all exist and
+are covered by tests. What does not exist is an app that wires them together —
+the QR demo is deliberately geo-less and casts no GPS vote, and no other
+consumer calls the vote builder. If you want marker-seeded alignment in your
+own app, the parts are there and the assembly is yours. That is a fair thing to
+offer and an unfair thing to imply is finished, so: it is the former.
 
 ## The precondition people skip
 
@@ -68,9 +77,9 @@ get the feature at all:
 - A code **on a poster someone may reposition**: dangerous. A stale survey
   point is confidently wrong, which is worse than no anchor.
 
-So the choice is per experience, and the framework treats it that way: you can
-use the code purely for onboarding and rely on GPS+SLAM for grounding, or use
-it for both.
+So the choice is per experience, and the framework's pieces are arranged that
+way: you can use the code purely for onboarding and rely on GPS+SLAM for
+grounding, or — with the assembly work described above — use it for both.
 
 ## The other cost: battery
 

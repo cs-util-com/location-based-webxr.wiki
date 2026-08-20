@@ -58,17 +58,20 @@ a boundary between a surface and whatever is behind it, a single depth sample
 can belong to either — so a corner sample may report the wall behind the sign
 rather than the sign.
 
-Mitigations that matter in practice: sample slightly *inside* the quad rather
-than exactly at the corner, reject measurements whose four corner depths
-disagree implausibly for a planar target, and require agreement across frames
-before trusting a size.
+The implementation here samples the four corners and adds a few interior
+samples — used not to replace the corners but to strengthen a planarity check,
+which is what catches a corner sample that has bled onto the background. Add
+agreement across frames before trusting a size, and the noisy per-frame number
+becomes a usable one.
 
 ## What it buys
 
 - **Print at any scale.** Someone can reprint the code larger for a new
   location and nothing needs updating anywhere.
-- **No per-marker configuration.** The marker descriptor still carries the
-  code's *geo-pose* — where it is in the world — but not its size.
+- **Size stops being something a human must get right.** The marker descriptor
+  still *has* a physical-size field, and an authored value is still honoured —
+  measurement makes it optional rather than absent, and gives the system a
+  number to fall back to when depth is unavailable.
 - **A consistency check for free.** If the measured size disagrees wildly with
   the expectation, something is wrong: wrong marker, bad depth, or a
   reflection. That is a rejection signal you would not otherwise have.

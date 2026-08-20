@@ -42,15 +42,25 @@ implies claims about the world that the occupancy grid can check:
 
 - **Is there a surface where the marker claims to be?** A code floating in
   empty space, a metre in front of the wall, is not a code.
-- **Is the marker's plane consistent with the surface it sits on?** A pose
-  whose normal points 60° away from the wall it is supposedly taped to is the
-  ambiguity flip, caught.
-- **Is anything solid between the camera and the marker?** If the ray to the
-  marker passes through occupied voxels, you are looking at something that
-  cannot be seen from here.
+- **Is anything solid between the camera and the marker?** If the line of
+  sight to the marker passes through occupied space, you are looking at
+  something that cannot be seen from here.
 
-`checkQrPlausibility` is this check, and voxel ray traversal (`bresenham3d`)
-is how the occlusion question gets answered efficiently.
+`checkQrPlausibility` is this check, and its verdicts are exactly those two
+questions plus "no grid yet": *plausible*, *floating*, *behind-surface*,
+*no-grid*.
+
+Two limits are worth stating, because the more ambitious version of this idea
+is the one people assume is already implemented. The check takes the marker's
+**centre point**, not its full pose — so it cannot compare the marker's plane
+against the wall it is taped to, and it does **not** catch the two-fold
+ambiguity flip, which is the failure that would most benefit from an
+independent opinion. And the occlusion test is a scan over occupied cells
+rather than a ray-traversal algorithm; the framework does have voxel traversal,
+but it is used for carving free space into the occupancy grid, not here.
+
+It is also a function you can call rather than a gate that is running: no app
+currently invokes it.
 
 ## Why this is better than tightening the residual
 

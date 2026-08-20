@@ -22,9 +22,10 @@ question becomes answerable instead of rhetorical.
 ## Two layers, two jobs
 
 **Layer one is visual-inertial odometry, and it is not ours.** When you enter
-an `immersive-ar` session, the device's own AR stack — ARCore on Android,
-ARKit on iOS — is already fusing the camera with the IMU to produce local
-6-DoF pose at frame rate. That fusion is why tracking survives a stretch of
+an `immersive-ar` session, the device's own AR stack is already fusing the
+camera with the IMU to produce local 6-DoF pose at frame rate. In practice that
+means ARCore on Android, because iOS does not expose WebXR AR at all — ARKit is
+its native counterpart, not something a web page can reach today. That fusion is why tracking survives a stretch of
 featureless grass at all: when the camera has little to say, the inertial
 half carries the pose for a while. This layer decides whether your virtual
 cube stays on the ground as you step around it. A WebXR framework does not
@@ -58,8 +59,11 @@ odometry that tells you precisely how you moved between readings. Walking
 gives the estimator a baseline: the shape of your path in local coordinates
 has to match the shape of your path in GPS coordinates, and only some
 alignments make both true at once. That is why the honest claim is
-motion-dependent — after roughly fifteen seconds of walking in representative
-outdoor conditions, visible drift typically drops well below raw GPS.
+motion-dependent: the estimate improves as you walk and is at its worst when
+you stand still. How *fast* it improves is a number worth treating carefully —
+short rules of thumb circulate, and this project's own corpus measurements are
+less flattering than they are. The piece on measuring alignment says what has
+actually been measured and what has not.
 
 Two things follow, and both are worth saying plainly:
 
@@ -71,9 +75,12 @@ Two things follow, and both are worth saying plainly:
   constrained the fit.
 
 If you need precision from the very first frame instead of after a few
-seconds of walking, there is a different lever: anchor to a printed marker
-whose real-world pose you know, and let it seed the alignment immediately.
-That is a separate post.
+seconds of walking, there is a different lever: a printed marker at a surveyed
+spot can supply a high-confidence position fix that seeds the alignment
+immediately. The components for that — detection, pose solving, and turning a
+solved pose into observations the fusion consumes — exist and are tested,
+though wiring them into an app is currently work you would do yourself. That is
+a separate post.
 
 ## Why this framing matters for what you build
 

@@ -87,5 +87,7 @@ more of your engineering attention than position does.
 
 Motion-derived heading needs a walk, and some experiences need to be correct
 at the first frame. That is one of the strongest arguments for anchoring to a
-printed marker: solving a marker's pose gives you position *and* orientation
-at once, from a single detection, before the user has taken a step.
+printed marker: solving a marker's pose yields position *and* orientation at
+once, from a single detection, before the user has taken a step. The pose
+solver and the vote builder for this are implemented and tested; assembling
+them into a running app is not done for you yet.
