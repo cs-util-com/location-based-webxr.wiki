@@ -66,30 +66,46 @@ screen centre, which is where the user expects to place things.
 The minimal example places **two** objects on tap, and the difference between
 them is the entire point of the project:
 
-- One is an ordinary object dropped into the scene — an uncompensated
-  "floater". It sits in the AR session's local coordinate frame.
-- The other is created through `createGpsAnchor`, which ties it to a GPS
-  coordinate and keeps it positioned from that coordinate as the alignment
-  refines.
+- One is parented to the **scene root**, at world coordinates — the
+  "floater". Its world pose is exactly right and never changes.
+- The other is created through `createGpsAnchor`, which places it inside the
+  AR tracking frame and re-derives its local position from its GPS coordinate
+  each tick.
+
+The naming is a deliberate joke at the naive intuition's expense. The floater
+is the one that is *correct*: its latitude and longitude never move. It looks
+wrong anyway, because when the alignment is corrected the **camera** shifts
+inside the AR group while the floater stands still, and a stationary object
+seen from a moving camera is indistinguishable from a moving object.
+
+The anchor rides the group with the camera, so it holds still on screen, while
+its position is continuously re-derived so it also holds still on Earth.
 
 Place both, then walk twenty metres and look back. Early in a session, before
-the alignment has evidence, they sit close together. As you walk, the anchored
-one gets corrected toward where it actually belongs while the floater stays
-wherever the local frame happened to think it was. Watching the gap open is
-considerably more convincing than reading about it.
+the alignment has evidence, they sit close together. As you walk, the gap opens
+— and watching it open teaches the distinction between "correct in world
+coordinates" and "looks correct on screen" faster than any explanation.
 
 ## Where content belongs in the scene
 
-There is one convention to internalise: world-anchored content goes inside the
-AR world group, not directly in the scene root. That group is what the
-alignment transform is applied to, so anything inside it inherits corrections
-automatically, and anything outside it does not.
+There is one convention to internalise, and it is the reverse of the usual
+arrangement: **the scene root is world space, and the AR tracking frame
+(`arWorldGroup`) is a group inside it** carrying the alignment matrix. The
+camera lives in that group, so the camera moves when alignment is corrected;
+objects parented to the scene root do not.
 
-That is also how you get the *other* behaviour deliberately. Content that
-should stay put in the session regardless of GPS — a trail of the user's own
-path, a temporary marker they placed by hand — goes outside the group and is
-never touched by alignment updates. Not everything in a location-based app
-wants a location.
+Three placements follow, and the middle one is the one people miss:
+
+- **Scene root**, at world coordinates — permanently correct, visually floats.
+- **Inside `arWorldGroup` at a fixed local transform** — welded to the tracked
+  world, so it stays exactly where the user put it for the session, at the cost
+  of its GPS position drifting. This is where user-created content belongs: a
+  trail of the path they walked, a marker they placed by hand.
+- **`createGpsAnchor`, inside `arWorldGroup`** — visually stable *and* correct,
+  because the local position is re-derived from the coordinate every tick. The
+  factory throws if the object is not a descendant of the group.
+
+Not everything in a location-based app wants a location.
 
 ## What to expect on your first run
 
@@ -98,8 +114,12 @@ wants a location.
   for phone testing, either deploy or use a tunnel.
 - **Outdoors, and walk.** Standing still in a doorway is the worst case for
   both GPS and the alignment estimator.
-- **Give it fifteen seconds of walking** before judging stability. That is not
-  a disclaimer, it is how the estimator gets its evidence.
+- **Walk before judging stability**, and give it more than a few seconds. The
+  estimator has no evidence until you have moved: standing still tells it about
+  receiver noise, walking tells it about geometry. How long convergence
+  actually takes is a number worth being careful about — the project's own
+  corpus measurements are less flattering than the rule of thumb, and are
+  discussed in the piece on measuring alignment.
 
 ## Where to go next
 

@@ -70,17 +70,27 @@ object the user is watching. Waiting until they look away and applying it then
 means they never see the correction at all — they just find the marker
 correctly placed when they look back.
 
-That deference has a limit, and the limit is the interesting part. If the
-alignment drifts far enough that the content would otherwise sit in a
-genuinely stale location, the correction is applied regardless. A silent
-smoothing layer that lets content sit ten metres wrong because the user has
-not looked away is worse than a visible jump — it is confidently wrong.
+The obvious worry is that deferring forever leaves content sitting somewhere
+stale while the user stares at it. The answer is not a size-based escape hatch
+— there used to be one, and it was removed in June 2026 — but a different
+layer doing the work.
+
+Alignment is interpolated once, on the AR world group's matrix, which the
+camera also rides. So a large alignment change is already being applied
+smoothly to the entire view, together, before any per-anchor logic runs. The
+per-anchor commit only ever handles the small residual left over. Snapping one
+object on-screen because its residual was large did not fix staleness; it
+produced a visible jump in the one place the user was looking.
 
 So the policy reads:
 
-- **Small correction, object visible** → defer.
-- **Small correction, object off-screen** → apply now, invisibly.
-- **Large correction** → apply now, visibly. Being right beats being smooth.
+- **Residual below a distance-scaled threshold** → nothing to do.
+- **Above it, object off-screen** → commit now, invisibly.
+- **Above it, object on-screen** → wait, regardless of size.
+
+with one exception: an anchor's very first placement, which has to land even
+on-screen or the object never leaves the origin. If you want correctness over
+concealment, `snap-every-tick` is a mode rather than a threshold to tune.
 
 ## Why this is a framework's job
 

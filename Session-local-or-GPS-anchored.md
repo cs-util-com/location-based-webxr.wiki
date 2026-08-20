@@ -18,18 +18,25 @@ hard to attribute later, so it is worth deciding deliberately.
 
 ## The two frames
 
-**Session-local.** The object sits at a fixed position in the AR session's
-tracking space. It does not know about GPS and alignment updates never touch
-it. When the session ends, it is gone unless you saved something yourself.
+**Session-local.** The object sits at a fixed position inside the AR tracking
+frame (`arWorldGroup`). It is welded to the tracked world, so it stays visually
+nailed to its spot for the whole session — and its GPS position drifts as the
+alignment is corrected, so it cannot be replayed or shared by coordinate. When
+the session ends it is gone unless you saved something yourself.
 
-**GPS-anchored.** The object's truth is a latitude and longitude; its position
-in the scene is derived from that coordinate through the current alignment.
-Corrections move it. It survives a reload, and it can be handed to another
-device.
+**GPS-anchored.** The object's truth is a latitude and longitude. Created
+through `createGpsAnchor`, it also lives inside `arWorldGroup` — so it rides
+with the camera and stays visually stable — but its local position is
+re-derived every tick from its GPS target and the current alignment, so it
+keeps its real-world coordinate. It survives a reload and can be handed to
+another device.
 
-The mechanical difference is which part of the scene graph it lives in: content
-inside the AR world group inherits the alignment transform, content outside it
-does not.
+The mechanical difference is not "inside or outside the group": both of those
+live inside it. It is **whether the object's local position is fixed or
+re-derived each tick from a coordinate**. (There is a third placement — parented
+to the scene root at world coordinates — which keeps the world pose exactly
+right but visually floats, because the camera moves under corrections while the
+object stands still.)
 
 ## The decision procedure
 
