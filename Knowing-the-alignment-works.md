@@ -42,9 +42,21 @@ withholding some GPS readings, then ask how well it predicts them. Cross
 validation, applied to a trajectory.
 
 **Convergence behaviour.** How long, and how much movement, before the estimate
-stops changing materially. This is directly the claim being made publicly —
-"after roughly fifteen seconds of walking" — so it deserves to be a measured
-number rather than a remembered impression.
+stops changing materially. This is the claim most often made publicly about
+systems like this — "give it fifteen seconds of walking" — so it deserves to be
+a measured number rather than a remembered impression.
+
+Here it now is one, and the measurement is a useful corrective. Across 51
+recordings, the median time for an anchor to come within a metre of the
+estimate's own final answer was about two minutes, with the ninetieth
+percentile well beyond that; at around twenty seconds the typical remaining
+error was still into double-digit metres. That measures "distance to where this
+configuration eventually settles", which is not identical to "visible drift
+versus raw GPS" — but it is the number we actually have, and it is a good deal
+less comfortable than the rule of thumb.
+
+Publishing the uncomfortable version is the point. A convergence claim is the
+first thing a sceptical reader will test.
 
 **Stability under replay.** Run the same recording twice and the result must be
 identical. Sounds trivial; catches real bugs where uninitialised state or

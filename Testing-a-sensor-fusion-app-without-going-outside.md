@@ -30,10 +30,16 @@ permission sequencing, capability gating including the timeout-that-never-
 settles. All of these are decisions over inputs, and all are testable by
 feeding inputs.
 
-**Anything with an injected seam.** The reason the framework takes browser
-capabilities as injected dependencies rather than reaching for globals is
-exactly this: a module that receives its clock, its sensor feed or its storage
-can be tested with a fake one, in Node, deterministically.
+**Anything with an injected seam.** A module that receives its clock, its
+sensor feed or its storage can be tested with a fake one, in Node,
+deterministically — and most of the pure logic here is written that way on
+purpose.
+
+The AR layer is the honest exception. Session state lives in a module-level
+singleton behind the session-start call and the scene accessors, which is
+convenient for consumers and is not an injected seam. Testing around it means
+driving the real thing, which is what the replay path and the desktop
+simulators are for.
 
 **Whole pipelines, against recordings.** This is the large win. A recorded
 session is a fixture, so end-to-end alignment behaviour can be exercised over

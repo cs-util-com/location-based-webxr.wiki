@@ -43,15 +43,24 @@ transparent container that is invisible but still swallows taps across a large
 area. The AR interaction stops working and the cause is invisible — the
 element you cannot see is the one eating the event.
 
-This project hit exactly that: an overlay column that was doing nothing
-visually while covering both AR controls. The fix was layout, not event
-plumbing — but you only find it by suspecting the overlay first.
+This project has hit both halves. The recorded incident was the nesting one:
+sibling HUD elements disappearing once the session began, because the overlay
+shows only its own subtree. Tap-absorption is what the same layout mistake
+produces when the element is present but invisible. Either way you only find it
+by suspecting the overlay first.
 
 ## The convention that keeps it manageable
 
-- **One documented overlay root**, with a stated stacking order for what goes
-  in it. If everything agrees on the order, components stop fighting over
-  `z-index`.
+- **Everything visible in AR must be a DOM descendant of the overlay root you
+  handed to the session.** This is the rule, and it is not a `z-index` problem:
+  the browser composites that element's subtree and nothing else, so a HUD
+  element that is a *sibling* of the root simply vanishes when the session
+  starts — while looking perfectly fine in the pre-AR layout you tested it in.
+  Here it is enforced by a repo-level test, because it is invisible to every
+  other kind of check.
+- **A stated stacking order within that root**, so components stop fighting
+  over `z-index` — which governs the 2D arrangement inside the overlay and says
+  nothing about the overlay's relationship to the 3D scene.
 - **Reserve the centre.** The middle of the screen belongs to the world. Put
   controls at the edges, where a hit-test tap is not going to land.
 - **No invisible full-size containers.** A wrapper with `pointer-events: none`

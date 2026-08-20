@@ -72,10 +72,15 @@ differently:
   This is the part users perceive as "solid", and it is why "sub-metre" and
   "rock steady" are not in tension.
 
-The temporal qualifier matters too: after roughly fifteen seconds of walking
-in representative outdoor conditions, visible drift typically drops well below
-raw GPS. Before that, you are watching an estimator with insufficient
-evidence do its best.
+The temporal qualifier matters too, and it deserves more care than it usually
+gets. Short rules of thumb circulate — "give it fifteen seconds" — and this
+project's own corpus is less flattering than that: measured across 51
+recordings, the median time to come within a metre of the estimate's own final
+answer was closer to two minutes. The two numbers are not measuring quite the
+same thing, which is exactly why quoting either one loosely is a bad habit.
+
+What is safe to say: before you have moved, you are watching an estimator with
+insufficient evidence do its best, and it improves as you walk.
 
 ## Design consequences
 

@@ -62,14 +62,18 @@ licensing follows that rule: a free community key is bundled with the
 framework, so a developer evaluating it is not blocked on a request form, and
 their users are not blocked on anything at all.
 
-## The offline excuse
+## The network dependency, halved
 
 Worth stating because people assume the opposite. A web AR experience is not
-inherently online. The alignment computation runs entirely on-device — no
-positioning service, no round trip. Once the page and its assets are cached,
-the experience runs with no connectivity, which is exactly the situation in
-the rural and remote places where location-based content is often most
-interesting.
+inherently online: the alignment computation runs entirely on-device, with no
+positioning service and no round trip. That is the half that matters most,
+because it is the half a VPS-based approach cannot offer at all.
+
+The other half is not done. These apps have no service worker yet, so the page
+itself still needs a network on first load — "works in a field with no signal"
+is true of the positioning and not yet of the app. Closing that gap is filed
+work, and it matters precisely because the places device-only positioning wins
+are the places with no signal.
 
 ## What does not disappear
 

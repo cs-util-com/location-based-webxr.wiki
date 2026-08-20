@@ -68,14 +68,19 @@ So denial deserves designed handling:
 
 ## Order matters
 
-Camera first is a defensible default, because it is the permission the user
-most obviously expects from something described as AR, and granting it builds
-a small amount of momentum for the next one.
+The order this project settled on after field testing is: **the AR essentials
+first — the WebXR session with its depth permission, then the camera — then
+orientation, and geolocation LAST.**
 
-Location second, with its purpose stated.
+The reasoning is not what you would guess from a desk. Camera-first is
+defensible: it is the permission a user most obviously expects from something
+called AR. But putting *location* second turned out to interrupt the
+AR-and-camera flow at exactly the moment the user is trying to get into the
+experience, so it moved to the end.
 
-Motion/orientation last, because on the platforms that gate it, the dialog is
-the most confusing of the three, and by then the user has already committed.
+Worth noting the count, too: with depth this is **four** prompts, not three. On
+Android the depth permission arrives as its own dialog about scanning a 3D map
+of the surroundings, which is the one users find most surprising.
 
 ## The wider point
 

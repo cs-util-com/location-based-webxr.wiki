@@ -2,12 +2,12 @@
 blog-meta
 status: draft
 date: 2026-08-20
-slug: shipping-ar-as-a-progressive-web-app
+slug: shipping-ar-as-static-files
 description: What the release loop looks like when there is no store, no review and no version matrix — and what replaces them.
-tags: pwa, deployment, webxr, release
+tags: deployment, webxr, release, ci
 -->
 
-# Shipping AR as a progressive web app
+# Shipping AR as static files
 
 Releasing a native AR app is a process with gates in it: build per platform,
 sign, submit, wait for review, publish, wait for users to update. Releasing a
@@ -30,9 +30,12 @@ Consequences worth noticing:
 - **Every app ships together.** One tree, one deploy, one version of
   everything.
 - **Cost is approximately zero** and does not scale with users.
-- **Offline is achievable**, because there is nothing dynamic to be offline
-  *from*. The alignment computation runs on-device, so a cached experience is
-  a working experience.
+- **The computation has no server to be offline from.** The alignment runs
+  entirely on-device — no positioning service, no round trip. That is a real
+  property and an unusual one for location-based AR. The *page*, though, is a
+  different matter: these apps have no service worker today, so "install it and
+  use it with no signal" is not yet true, and making it true is filed work
+  rather than a shipped feature.
 
 ## What replaces store review
 
@@ -75,8 +78,10 @@ signage, QR codes at the place itself, and whatever the web can be persuaded to
 surface. This is the genuine cost of leaving the store, and it is paid in
 marketing rather than engineering.
 
-**Caching is your problem.** Service workers make offline possible and make
-"why is the user still on last week's build" possible in the same breath.
+**Caching would be your problem.** Service workers are what would make the
+page work offline — and they make "why is the user still on last week's build"
+possible in the same breath. Nothing here uses one yet, which is why the
+offline story currently stops at the computation.
 
 **Device support is narrower.** WebXR `immersive-ar` means ARCore-class
 Android today. That is not a deployment question, but it is the first question

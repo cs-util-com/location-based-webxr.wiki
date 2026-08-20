@@ -31,8 +31,10 @@ Turning it into geometry is three steps:
    surface. Accumulation is what turns single-viewpoint snapshots into a model:
    walk around, and the parts you saw from different angles fill in.
 3. **Mesh it.** `meshOccupiedCells` converts the sparse voxel set into a
-   face-culled surface plus a list of axis-aligned boxes — the first for
-   rendering or debugging, the second for cheap collision.
+   face-culled surface plus a list of axis-aligned boxes. Either can back a
+   collider; the demo runs the triangle-mesh path, so occlusion and physics
+   share exactly one piece of geometry and can never disagree about where the
+   wall is.
 
 The voxel grid is doing quiet work here: it fuses noisy per-frame depth into a
 stable model, and a cell repeatedly observed as occupied stays occupied even
@@ -77,10 +79,11 @@ assertion rather than an impression.
   empty means balls fly through the wall you have not looked at yet.
 - **Latency.** Reconstruction lags observation. A surface that just came into
   view is not collidable for a moment.
-- **Depth quality outdoors.** Bright sunlight degrades depth sensing
-  considerably, which is unfortunate for a project whose main subject is
-  outdoors — this is a demo that works best indoors, and saying so is more
-  useful than pretending otherwise.
+- **Depth quality outdoors.** Depending on the sensing technology, outdoor
+  light can degrade depth substantially — and range matters more still, since
+  depth is a near-field measurement and an outdoor scene mostly is not. This is
+  a demo that works best indoors, and saying so is more useful than pretending
+  otherwise.
 - **Voxel size.** Too coarse and thin objects vanish; too fine and memory and
   meshing costs climb quickly.
 

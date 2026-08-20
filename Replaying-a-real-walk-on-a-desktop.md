@@ -49,8 +49,12 @@ never is — the walks differ more than the code does.
 **Working on the parts that are not GPS at all.** The physics demo replays a
 recorded walk and reconstructs the occupancy mesh from the replayed depth
 stream, so you can develop collision behaviour against real room geometry with
-no phone in the loop. Same for the QR demo, which is explicitly the desktop
-stand-in for on-device marker verification.
+no phone in the loop.
+
+The QR demo is the desktop stand-in for on-device marker verification, but by a
+different route: it runs live against a camera and depth source rather than
+loading a recording, with a deterministic fake swapped in for its end-to-end
+tests. Same goal — develop without a phone — different mechanism.
 
 ## The seam that makes it possible
 

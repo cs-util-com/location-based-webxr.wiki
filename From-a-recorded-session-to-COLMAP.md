@@ -31,21 +31,33 @@ photos with known extrinsics" — a substantially easier problem. Poses can be
 used as initialisation, which converges faster and more reliably, or as
 constraints.
 
-## And GPS makes it georeferenced
+## And a GPS track that could make it georeferenced
 
 The second thing the recording carries is a GPS track aligned to those poses.
-That gives the reconstruction something photogrammetry usually lacks entirely:
+That is the raw material for something photogrammetry usually lacks entirely:
 **absolute position and scale**.
 
-A conventional SfM reconstruction is correct up to an unknown similarity
+A conventional SfM reconstruction is correct only up to an unknown similarity
 transform — right shape, arbitrary scale, arbitrary position, arbitrary
-orientation. Getting it into world coordinates means ground control points or
-manual alignment. Here the alignment between local and world coordinates is
-the thing the whole system estimates as a matter of course, so the output can
-be placed on a map without extra survey work.
+orientation. Getting it into world coordinates normally means ground control
+points or manual alignment. Here the transform between local and world
+coordinates is the thing the whole system estimates anyway, so the ingredients
+are already in the ZIP.
 
-That is the difference between "a nice 3D model of a building" and "a 3D model
-positioned where the building is".
+**Being precise about the current state: the export is posed, not
+georeferenced.** The camera poses are written in the AR session's own frame,
+and no alignment is applied to them. The GPS track ships alongside, so a
+consumer holding both can georeference the result themselves — but the exporter
+does not do it for them, and saying otherwise would be describing a plan as a
+feature.
+
+Doing it properly turns out to have one non-obvious constraint worth knowing
+before anyone tries: **do not export earth-centred coordinates.** Every common
+Gaussian-splatting trainer stores geometry in 32-bit floats, and at earth-radius
+magnitudes a single float step is about 0.4 m — positions snap to a lattice and
+the optimiser stalls. A local east-north-up frame with a recorded origin is the
+representation that survives the whole chain, and COLMAP's model files have
+nowhere to record that origin, so it has to travel in a sidecar of your own.
 
 ## What people do with it
 
@@ -54,8 +66,8 @@ positioned where the building is".
   be opened directly in third-party tooling such as
   [LichtFeld-Studio](https://github.com/MrNeRF/LichtFeld-Studio), and viewed
   with [colmapview.github.io](https://colmapview.github.io/).
-- **Site documentation** — walk a site once, keep a geo-anchored 3D record of
-  how it looked on that date.
+- **Site documentation** — walk a site once and keep a 3D record of how it
+  looked on that date, with the GPS track alongside it to place it.
 - **Content authoring** — reconstruct the place, author AR content against the
   reconstruction indoors, deploy it to the real location where the alignment
   puts it back in the same spot.
@@ -69,8 +81,9 @@ positioned where the building is".
 
 - **Phone frames captured while walking are not survey photography.** Motion
   blur, rolling shutter and automatic exposure changes all hurt.
-  The image-quality gate helps by dropping the worst frames before they are
-  ever stored.
+  The image-quality gate helps here: it drops the worst frames before they are
+  ever stored, which is one of the few places where the gate's saving is
+  banked rather than theoretical.
 - **Odometry poses drift.** They are excellent locally and accumulate error
   over a long walk, so they are a strong *initialisation* rather than ground
   truth to be trusted blindly.

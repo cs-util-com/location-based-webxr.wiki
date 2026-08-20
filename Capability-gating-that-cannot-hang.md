@@ -38,7 +38,7 @@ its own outcome.
 
 ```js
 const outcome = await probeImmersiveArSupportOutcome();
-// → supported | unsupported | timed-out | errored
+// → supported | unsupported | timeout | error
 ```
 
 Note the four-way result rather than a boolean. "We asked and it said no" and
@@ -53,19 +53,27 @@ reproduces on the developer's own phone.
 
 ## Say something true
 
-Once you know the outcome, the user needs a sentence. `capabilityMessage()`
-exists because the honest sentences differ:
+Once you know the outcome, the user needs a sentence — and this is where the
+current implementation is weaker than the argument. `capabilityMessage()` today
+takes only "is WebXR present" and "is geolocation present", and returns a single
+templated sentence naming what is missing. It never sees the probe's outcome, so
+it cannot distinguish a device that said no from one that never answered.
+
+Those are different situations and they deserve different words:
 
 - **No WebXR at all** (iOS Safari today) → say the experience needs a
   supported Android browser. Do not imply the user has done something wrong.
 - **WebXR present, `immersive-ar` unsupported** → likely a desktop browser or
   a device without ARCore. Offer the desktop path if you have one.
 - **Geolocation blocked** → a permission problem, and recoverable. Say how.
-- **Probe timed out** → offer the retry, because it often works the second
-  time.
+- **Probe timed out** → offer a retry, and be honest in your own head that it
+  may not help: the usual cause is a wedged system AR runtime, which does not
+  reliably fix itself between attempts.
 
-"AR is not supported on this device" for all four is the version that
-generates support email.
+One templated sentence for all four is the version that generates support
+email — which is a fair criticism of what ships here, not just of a
+hypothetical bad design elsewhere. The four-way probe outcome exists; routing it
+into the message does not, yet.
 
 ## Errors during the session
 
@@ -74,12 +82,17 @@ turns platform exceptions into human sentences, and there is a category of
 problem no message can fix: browser bugs.
 
 This project carries a workaround for a Chromium crash involving projection
-layers and camera access — it forces `XRWebGLLayer` on affected builds and
-additionally persists `baseLayer` on a specific version range. That is not
-elegant, and a codebase pretending it does not need such things simply crashes
-for those users instead. What makes it maintainable is that it is narrow,
-version-scoped, named for what it works around, and documented where someone
-will find it when the range needs revisiting.
+layers and camera access, and it is worth describing accurately because only
+half of it is narrow: the projection-layer hooks are removed
+**unconditionally** — every Chrome build, and unknown environments too —
+forcing `XRWebGLLayer`. Only the additional `baseLayer` persistence is scoped
+to a version range.
+
+That asymmetry is itself a decision: an unconditional workaround has no version
+detection to go stale. But "narrow and version-scoped" would have been a
+flattering description of something broader. What makes it maintainable is that
+it is named for what it works around, and documented where someone will find it
+when the range needs revisiting.
 
 ## Design for the honest 'no'
 
@@ -93,7 +106,9 @@ decided early rather than bolted on:
   come back on an Android device rather than concluding the project is broken.
 - **A retry**, for the timeout case.
 
-Roughly half of the people who open a link to a WebXR experience cannot run
-it. That is not a temporary condition to ignore until the platform catches up;
-it is the environment, and it deserves designed behaviour rather than a dead
-end.
+A large share of the people who open a link to a WebXR experience cannot run
+it — on iOS, none of them can. What share exactly depends on your audience's
+device mix, and if you have analytics you should measure it rather than repeat
+a number from a blog post. Either way it is not a temporary condition to ignore
+until the platform catches up; it is the environment, and it deserves designed
+behaviour rather than a dead end.

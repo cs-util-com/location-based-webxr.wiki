@@ -52,7 +52,13 @@ it can be argued about and changed deliberately.
 Square grids have an ugly property: a cell has eight neighbours at two
 different distances, so "adjacent" is ambiguous and anything that propagates
 across the grid inherits the ambiguity. Hexagons have six neighbours, all
-equidistant. Neighbour logic stops needing special cases.
+equidistant, so neighbour logic stops needing special cases.
+
+With one asterisk worth knowing before it surprises you: a hexagonal grid
+cannot tile a sphere exactly, so H3 contains **twelve pentagons at every
+resolution**. They are placed in deliberately inconvenient spots — mostly
+ocean — but code that assumes "always six neighbours" is wrong, not merely
+imprecise.
 
 H3 adds hierarchy, which is what makes zoom behaviour tractable: a fine cell
 has a coarse parent, so a fine-grained index aggregates upward for display or
