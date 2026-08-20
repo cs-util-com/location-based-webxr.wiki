@@ -88,9 +88,12 @@ So the policy reads:
 - **Above it, object off-screen** → commit now, invisibly.
 - **Above it, object on-screen** → wait, regardless of size.
 
-with one exception: an anchor's very first placement, which has to land even
-on-screen or the object never leaves the origin. If you want correctness over
-concealment, `snap-every-tick` is a mode rather than a threshold to tune.
+with one narrow exception: an anchor created with its bootstrap skipped starts
+at the session origin — effectively inside the user — so its *first* commit has
+to land even while they are looking, or it never leaves. Anchors that bootstrap
+normally are already placed at their seed pose and need no exemption. If you
+want correctness over concealment, `snap-every-tick` is a mode rather than a
+threshold to tune.
 
 ## Why this is a framework's job
 

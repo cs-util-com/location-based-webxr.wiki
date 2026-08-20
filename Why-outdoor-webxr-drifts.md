@@ -23,11 +23,13 @@ question becomes answerable instead of rhetorical.
 
 **Layer one is visual-inertial odometry, and it is not ours.** When you enter
 an `immersive-ar` session, the device's own AR stack is already fusing the
-camera with the IMU to produce local 6-DoF pose at frame rate. In practice that
-means ARCore on Android, because iOS does not expose WebXR AR at all — ARKit is
-its native counterpart, not something a web page can reach today. That fusion is why tracking survives a stretch of
-featureless grass at all: when the camera has little to say, the inertial
-half carries the pose for a while. This layer decides whether your virtual
+camera with the IMU to produce local 6-DoF pose at frame rate. That fusion is
+why tracking survives a stretch of featureless grass at all: when the camera
+has little to say, the inertial half carries the pose for a while.
+
+(In practice this means ARCore on Android. iOS does not expose WebXR AR at
+all — ARKit is its native counterpart, not something a web page can reach
+today.) This layer decides whether your virtual
 cube stays on the ground as you step around it. A WebXR framework does not
 reimplement it, and should not — it consumes it.
 
@@ -62,8 +64,9 @@ alignments make both true at once. That is why the honest claim is
 motion-dependent: the estimate improves as you walk and is at its worst when
 you stand still. How *fast* it improves is a number worth treating carefully —
 short rules of thumb circulate, and this project's own corpus measurements are
-less flattering than they are. The piece on measuring alignment says what has
-actually been measured and what has not.
+less flattering than they are. [The piece on measuring
+alignment](https://gps.csutil.com/blog/knowing-the-alignment-works/) says what has actually been
+measured and what has not.
 
 Two things follow, and both are worth saying plainly:
 
@@ -79,8 +82,8 @@ seconds of walking, there is a different lever: a printed marker at a surveyed
 spot can supply a high-confidence position fix that seeds the alignment
 immediately. The components for that — detection, pose solving, and turning a
 solved pose into observations the fusion consumes — exist and are tested,
-though wiring them into an app is currently work you would do yourself. That is
-a separate post.
+though wiring them into an app is currently work you would do yourself. There
+is [a whole post on that](https://gps.csutil.com/blog/a-qr-code-as-a-survey-point/).
 
 ## Why this framing matters for what you build
 
@@ -100,7 +103,8 @@ location.
 
 The unusual thing about doing this on the web is that evaluation costs
 nothing. There is no build to install and no store review between you and the
-question. Open [gps.csutil.com](https://gps.csutil.com) on an ARCore-capable
-phone, walk outside, drop an object, and walk a circle around it. Either it
+question. Open [the anchor demo](https://gps.csutil.com/starter/) on an ARCore-capable phone, walk
+outside, drop an object, and walk a circle around it. The
+[source is on GitHub](https://github.com/cs-util-com/location-based-webxr) if you would rather read it first. Either it
 holds its spot or it does not, and you will know within a minute which claims
 in this post survive contact with your own park.

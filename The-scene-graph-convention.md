@@ -101,7 +101,8 @@ live graph through `getScene()`, `getArWorldGroup()`, `getCamera()` and
 
 Ask what the object's truth is, and then ask whether it must also *look* fixed:
 
-- A coordinate on Earth, and it must look nailed down → `createGpsAnchor`.
+- A coordinate on Earth, and it must look nailed down → `createGpsAnchor`, and
+  see [how it corrects itself](https://gps.csutil.com/blog/correcting-anchors-while-nobody-is-looking/).
 - A coordinate on Earth, and a little swimming is acceptable → scene root.
 - A position the user chose in this session → fixed transform inside
   `arWorldGroup`.

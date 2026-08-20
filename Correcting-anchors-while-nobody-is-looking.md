@@ -23,16 +23,15 @@ user's shoulder.
 
 ## What the anchor does
 
-**It bootstraps from a median, not a mean.** The initial coordinate comes from
-the median of a handful of samples rather than their average. Multipath
-produces outliers that are large and one-sided; a mean follows them and a
-median mostly does not.
+**It can bootstrap from a median rather than a mean.** Where the anchor's
+starting coordinate comes from live GPS, it is the median of a handful of
+samples rather than their average — multipath produces outliers that are large
+and one-sided, and a mean chases them while a median mostly ignores them.
 
-Worth being precise about when this matters, because the default is not what
-you would guess: the anchor's default sampler derives its coordinate from the
-object's own world pose, not from raw GPS fixes. The multipath-rejection story
-applies when you pass your own sampler that reads live GPS — which is exactly
-the case where you need it.
+The default path does not need that protection: the anchor derives its
+coordinate from the object's own world pose, which has no multipath in it. The
+median matters when you supply a sampler that reads GPS directly, which is
+precisely the case where raw fixes are what you have.
 
 **It keeps the object positioned from its GPS target.** The object's job is
 to sit at its coordinate, converted through the current alignment, inside the
@@ -112,13 +111,13 @@ The mistake is to make everything an anchor. A hand-placed decoration that
 gets nudged by an alignment correction has been *corrected away from where the
 user deliberately put it* — technically more accurate, experientially wrong.
 
-## The general lesson
+## Two lessons
 
 The interesting design question in interactive systems is rarely "how do we
 compute the correct value". It is "when is the user allowed to see us change
 our mind".
 
-The second lesson is the one that took this project a revision to learn:
+The second took this project a revision to learn:
 before adding an escape hatch for the big cases, check whether a layer above
 you is already handling them. The large-jump bypass was a reasonable-sounding
 rule that turned out to be actively harmful once smoothing moved to the shared

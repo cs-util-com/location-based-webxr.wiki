@@ -62,18 +62,18 @@ licensing follows that rule: a free community key is bundled with the
 framework, so a developer evaluating it is not blocked on a request form, and
 their users are not blocked on anything at all.
 
-## The network dependency, halved
+## The positioning server
 
-Worth stating because people assume the opposite. A web AR experience is not
-inherently online: the alignment computation runs entirely on-device, with no
-positioning service and no round trip. That is the half that matters most,
-because it is the half a VPS-based approach cannot offer at all.
+There isn't one. Most location-based AR sends camera imagery to a service and
+waits for a pose to come back; here the GPS↔AR alignment is computed on the
+device, so there is no round trip, no per-lookup cost, and nobody to price it
+up or sunset it. In a wood or a field, where a cloud service has nothing
+mapped anyway, that is the difference between an experience and an error
+message.
 
-The other half is not done. These apps have no service worker yet, so the page
-itself still needs a network on first load — "works in a field with no signal"
-is true of the positioning and not yet of the app. Closing that gap is filed
-work, and it matters precisely because the places device-only positioning wins
-are the places with no signal.
+(The *page* still loads over the network on first visit — these apps have no
+service worker yet. So "no signal needed" is currently true of the positioning
+and not of the app.)
 
 ## What does not disappear
 
@@ -94,6 +94,9 @@ outdoor AR, which is bounded by tracking rather than triangles — but real.
 **Discovery works differently.** No store listing means no store search. Your
 distribution is a link, which is either your biggest advantage or your biggest
 problem depending on whether you have somewhere to put the link.
+
+If you want to see how short the path really is: [open the
+demo](https://gps.csutil.com/starter/) on an Android phone. That is the entire funnel.
 
 ## The honest framing
 

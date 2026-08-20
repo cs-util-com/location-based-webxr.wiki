@@ -2,16 +2,18 @@
 blog-meta
 status: draft
 date: 2026-08-20
-slug: one-prompt-three-permissions
-description: Camera, location and motion, each with its own dialog and its own way of failing. Ask well or lose the user at the door.
+slug: permissions-are-where-web-ar-loses-people
+description: Several browser dialogs stand between a tapped link and a working AR session, and one of them asks to scan a 3D map of the room. Ask badly and they leave.
 tags: permissions, webxr, ux
 -->
 
-# One prompt, three permissions
+# Permissions are where web AR loses people
 
-A GPS-aligned AR session needs the camera, the location and the motion
-sensors. That is three permission dialogs, in a browser, from a user who
-tapped a link thirty seconds ago and has not yet seen anything work.
+A GPS-aligned AR session needs the camera, the depth data, the location and —
+on the platforms that gate it — the motion sensors. That is a run of browser
+permission dialogs, one of which asks in the system's own words to scan a 3D
+map of the surroundings, shown to someone who tapped a link thirty seconds ago
+and has not yet seen anything work.
 
 The permission sequence is where location-based web AR loses people, and it is
 almost entirely a design problem rather than a technical one.
@@ -78,9 +80,15 @@ called AR. But putting *location* second turned out to interrupt the
 AR-and-camera flow at exactly the moment the user is trying to get into the
 experience, so it moved to the end.
 
-Worth noting the count, too: with depth this is **four** prompts, not three. On
-Android the depth permission arrives as its own dialog about scanning a 3D map
-of the surroundings, which is the one users find most surprising.
+The depth prompt deserves particular care, because it is the one that sounds
+alarming: a page asking to scan a 3D map of your surroundings reads very
+differently from a page asking for the camera. Say what it is for before it
+appears, or a meaningful share of users stop there.
+
+The exact count is platform-dependent, which is itself worth knowing: the
+motion-sensor dialog only exists on the platforms that gate that API, so the
+run you design for is not the run every user sees. Do not hard-code a "step 2
+of 4" counter into your onboarding.
 
 ## The wider point
 

@@ -82,9 +82,10 @@ many targets exist.
 
 ## Testing it
 
-The demo runs in two modes, and the second is what makes the first
-maintainable: a desktop walk simulator, WASD to move and drag to look, driving
-the *real* HUD in explicit-tick mode rather than a mock of it.
+The [demo](https://gps.csutil.com/wayfinding/) runs in two modes, and the second is what makes
+the first maintainable: a desktop walk simulator, WASD to move and drag to
+look, driving the *real* HUD in explicit-tick mode rather than a mock of it —
+so you can try it right now without a phone.
 
 That is what the end-to-end tests exercise. Hysteresis is precisely the kind of
 behaviour that unit tests can assert cleanly — walk toward a target, cross Y,

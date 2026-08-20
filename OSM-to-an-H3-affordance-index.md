@@ -54,11 +54,12 @@ different distances, so "adjacent" is ambiguous and anything that propagates
 across the grid inherits the ambiguity. Hexagons have six neighbours, all
 equidistant, so neighbour logic stops needing special cases.
 
-With one asterisk worth knowing before it surprises you: a hexagonal grid
+With one asterisk, because it will surprise you eventually: a hexagonal grid
 cannot tile a sphere exactly, so H3 contains **twelve pentagons at every
-resolution**. They are placed in deliberately inconvenient spots — mostly
-ocean — but code that assumes "always six neighbours" is wrong, not merely
-imprecise.
+resolution**. They are deliberately positioned over ocean, where almost nobody
+will meet one — but code that assumes "always six neighbours" is wrong rather
+than merely imprecise, and the day it meets a pentagon it will be far from
+this decision.
 
 H3 adds hierarchy, which is what makes zoom behaviour tractable: a fine cell
 has a coarse parent, so a fine-grained index aggregates upward for display or
@@ -108,3 +109,9 @@ a data package imports a renderer, it stops being a data package.
 Used as a prior — "prefer these cells, avoid those" — it is genuinely useful.
 Used as truth, it will eventually place something in a river that OSM believes
 is a footpath.
+
+The [demo](https://gps.csutil.com/osm/) puts the scored grid beside the same features drawn in
+3D, so a disagreement between the two panes is geometry rather than data — and
+hovering a cell shows the OSM elements that produced its score, each linked
+back to the map. That provenance is what turns "that looks wrong" into "that is
+wrong, because of this way".

@@ -89,8 +89,9 @@ assertion rather than an impression.
 
 ## Why it is in the repository
 
-Partly because it is a good demo. Mostly because the occupancy grid is
-infrastructure that pays for itself elsewhere: it is also what lets a solved
-marker pose be checked against the physical world, rejecting poses that claim
-a code is floating in mid-air. The physics demo is the visible, enjoyable
+Partly because it is [a good demo](https://gps.csutil.com/physics/). Mostly because the
+occupancy grid is infrastructure that pays for itself elsewhere: it is also
+what lets a solved marker pose be [checked against the physical
+world](https://gps.csutil.com/blog/poses-that-contradict-the-world/), rejecting poses that claim a
+code is floating in mid-air. The physics demo is the visible, enjoyable
 consequence of a component that earns its place for less photogenic reasons.

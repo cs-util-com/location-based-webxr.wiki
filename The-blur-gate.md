@@ -108,9 +108,10 @@ at the distribution of scores independently of the verdicts.
 
 ## Where it runs, precisely
 
-Today the gate runs in the recorder's capture path — deciding which frames are
-worth *storing*. It is not in front of the QR detector, though that is the
-obvious next place for it.
+Today the gate runs in the [recorder](https://gps.csutil.com/recorder/)'s capture path —
+deciding which frames are worth *storing*. It is not in front of the QR
+detector, though [that is the obvious next place for
+it](https://gps.csutil.com/blog/detection-duty-cycles/).
 
 That distinction matters for the claim being made. The storage saving is real
 and measured. The "detection cost avoided" saving is available, not banked.

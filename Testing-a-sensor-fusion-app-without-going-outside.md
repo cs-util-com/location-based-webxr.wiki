@@ -35,11 +35,11 @@ sensor feed or its storage can be tested with a fake one, in Node,
 deterministically — and most of the pure logic here is written that way on
 purpose.
 
-The AR layer is the honest exception. Session state lives in a module-level
-singleton behind the session-start call and the scene accessors, which is
-convenient for consumers and is not an injected seam. Testing around it means
+**Except the AR layer, and it is worth admitting.** Session state lives in a
+module-level singleton behind the session-start call and the scene accessors —
+convenient for consumers, and not an injected seam. Testing around it means
 driving the real thing, which is what the replay path and the desktop
-simulators are for.
+simulators exist for.
 
 **Whole pipelines, against recordings.** This is the large win. A recorded
 session is a fixture, so end-to-end alignment behaviour can be exercised over

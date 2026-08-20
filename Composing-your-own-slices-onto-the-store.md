@@ -84,6 +84,11 @@ the recorder, the physics demo and the wayfinding demo are all consumers of
 the same framework with radically different UIs, state shapes and interaction
 models. None of them subclass anything. Each composes.
 
-If you are evaluating the framework, that is the property to test: take the
-minimal example, add a slice of your own that depends on framework state, and
-see whether anything resists. It should not.
+If you are evaluating the framework, that is the property to test: take
+[the minimal example](https://github.com/cs-util-com/location-based-webxr/tree/main/GpsPlusSlamJs_MinimalExample), add a
+slice of your own that depends on framework state, and see whether anything
+resists. It should not.
+
+The framework is on npm as
+[`gps-plus-slam-app-framework`](https://www.npmjs.com/package/gps-plus-slam-app-framework),
+and every app named above is in [the repository](https://github.com/cs-util-com/location-based-webxr).

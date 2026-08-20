@@ -49,11 +49,15 @@ a measured number rather than a remembered impression.
 Here it now is one, and the measurement is a useful corrective. Across 51
 recordings, the median time for an anchor to come within a metre of the
 estimate's own final answer was about two minutes, with the ninetieth
-percentile well beyond that; at around twenty seconds the typical remaining
-error was still into double-digit metres. That measures "distance to where this
-configuration eventually settles", which is not identical to "visible drift
-versus raw GPS" — but it is the number we actually have, and it is a good deal
-less comfortable than the rule of thumb.
+percentile beyond four. The intermediate checkpoints are measured in
+observations rather than seconds — at roughly one every half-second, the median
+remaining error was about 15 m after twenty observations and about 7 m after
+forty.
+
+That measures "distance to where this configuration eventually settles", which
+is not the same quantity as "visible drift versus raw GPS" — but it is the
+number we actually have, and it is a good deal less comfortable than the rule
+of thumb.
 
 Publishing the uncomfortable version is the point. A convergence claim is the
 first thing a sceptical reader will test.
@@ -91,7 +95,9 @@ fused trajectory — disagreement is an error signal that costs nothing extra.
 - **Publish the convergence claim as a measured number** and re-measure it,
   since it is the claim outsiders will test first.
 - **Keep going outside.** The corpus covers what it covers; a real walk is the
-  sampling mechanism for everything it does not.
+  sampling mechanism for everything it does not — and
+  [recordings](https://gps.csutil.com/blog/record-once-debug-forever/) are how a walk becomes
+  something you can re-run.
 - **Say "unverified" when it is unverified.** The most damaging failure in this
   area is not a wrong number — it is a number quoted with more confidence than
   its evidence supports, which then gets repeated until nobody remembers where

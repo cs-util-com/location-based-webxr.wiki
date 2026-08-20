@@ -22,8 +22,9 @@ That distinction is the whole point. You are not watching a recording of what
 happened. You are running the current code against the data that produced the
 problem, which means:
 
-- **The fix can be verified on the failure.** Change the fusion, replay the
-  same walk, see whether the drift is gone.
+- **A fix can be verified against the failure that motivated it.** Change a
+  setting, replay the same walk, and see whether the drift is gone — rather
+  than going outside again and hoping to meet the same conditions.
 - **The world is deterministic.** Same inputs, same outputs, every run. No
   weather, no satellite geometry, no "let me try walking it again".
 - **The camera is yours.** Orbit the scene, follow the recorded pose, look at
@@ -46,10 +47,11 @@ specific second.
 over the same session and the difference is attributable. On separate walks it
 never is — the walks differ more than the code does.
 
-**Working on the parts that are not GPS at all.** The physics demo replays a
-recorded walk and reconstructs the occupancy mesh from the replayed depth
-stream, so you can develop collision behaviour against real room geometry with
-no phone in the loop.
+**Working on the parts that are not GPS at all.** The [physics
+demo](https://gps.csutil.com/physics/) replays a recorded walk and reconstructs the
+[occupancy mesh](https://gps.csutil.com/blog/physics-against-the-real-world/) from the replayed
+depth stream, so you can develop collision behaviour against real room geometry
+with no phone in the loop.
 
 The QR demo is the desktop stand-in for on-device marker verification, but by a
 different route: it runs live against a camera and depth source rather than

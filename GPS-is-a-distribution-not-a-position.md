@@ -76,8 +76,9 @@ The temporal qualifier matters too, and it deserves more care than it usually
 gets. Short rules of thumb circulate — "give it fifteen seconds" — and this
 project's own corpus is less flattering than that: measured across 51
 recordings, the median time to come within a metre of the estimate's own final
-answer was closer to two minutes. The two numbers are not measuring quite the
-same thing, which is exactly why quoting either one loosely is a bad habit.
+answer was closer to two minutes. The two numbers are not measuring quite the same thing, which is exactly why
+quoting either one loosely is a bad habit — [the measurement
+piece](https://gps.csutil.com/blog/knowing-the-alignment-works/) sets out what each one covers.
 
 What is safe to say: before you have moved, you are watching an estimator with
 insufficient evidence do its best, and it improves as you walk.

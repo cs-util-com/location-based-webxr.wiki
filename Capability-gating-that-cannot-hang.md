@@ -51,29 +51,32 @@ The framework wraps this as `probeImmersiveArSupport()` and
 remember to add the timeout — which they will not, because the failure never
 reproduces on the developer's own phone.
 
-## Say something true
+## Four outcomes, four sentences
 
-Once you know the outcome, the user needs a sentence — and this is where the
-current implementation is weaker than the argument. `capabilityMessage()` today
-takes only "is WebXR present" and "is geolocation present", and returns a single
-templated sentence naming what is missing. It never sees the probe's outcome, so
-it cannot distinguish a device that said no from one that never answered.
-
-Those are different situations and they deserve different words:
+Once you know the outcome, the user needs a sentence — and there are four
+situations here that deserve different words:
 
 - **No WebXR at all** (iOS Safari today) → say the experience needs a
   supported Android browser. Do not imply the user has done something wrong.
 - **WebXR present, `immersive-ar` unsupported** → likely a desktop browser or
   a device without ARCore. Offer the desktop path if you have one.
 - **Geolocation blocked** → a permission problem, and recoverable. Say how.
-- **Probe timed out** → offer a retry, and be honest in your own head that it
-  may not help: the usual cause is a wedged system AR runtime, which does not
-  reliably fix itself between attempts.
+- **Probe timed out** → say the check did not come back, and offer a retry
+  while being honest with yourself that it may not help: the usual cause is a
+  wedged system AR runtime, which does not reliably clear between attempts.
 
-One templated sentence for all four is the version that generates support
-email — which is a fair criticism of what ships here, not just of a
-hypothetical bad design elsewhere. The four-way probe outcome exists; routing it
-into the message does not, yet.
+One sentence for all four — "AR is not supported on this device" — is the
+version that generates support email.
+
+This project keeps the outcomes distinct where it matters: its permission layer
+turns "no WebXR API", "AR unsupported", and "the check failed or timed out"
+into three different sentences, and the last one deliberately keeps a
+try-again framing because the answer is unknown rather than a confirmed no.
+
+The seam to watch is that a *second*, simpler message helper still takes only
+"which capabilities are missing" and never sees the probe outcome at all. Two
+message paths, one of which cannot express the distinction, is how a
+carefully-preserved four-way result quietly collapses back to a boolean.
 
 ## Errors during the session
 
@@ -82,17 +85,15 @@ turns platform exceptions into human sentences, and there is a category of
 problem no message can fix: browser bugs.
 
 This project carries a workaround for a Chromium crash involving projection
-layers and camera access, and it is worth describing accurately because only
-half of it is narrow: the projection-layer hooks are removed
-**unconditionally** — every Chrome build, and unknown environments too —
-forcing `XRWebGLLayer`. Only the additional `baseLayer` persistence is scoped
-to a version range.
+layers and camera access, and it has two halves with different scopes. The
+projection-layer hooks are removed on **every** build, forcing the older
+layer type; only an additional patch is pinned to the affected version range.
 
-That asymmetry is itself a decision: an unconditional workaround has no version
-detection to go stale. But "narrow and version-scoped" would have been a
-flattering description of something broader. What makes it maintainable is that
-it is named for what it works around, and documented where someone will find it
-when the range needs revisiting.
+That split is deliberate rather than sloppy. Version detection is itself a
+thing that goes stale — a range that stops matching leaves users crashing on a
+build nobody thought to add — so the cheap, harmless half runs everywhere and
+only the invasive half carries a version test. Both are named for the bug they
+work around, which is what makes them removable later instead of permanent.
 
 ## Design for the honest 'no'
 
@@ -104,7 +105,8 @@ decided early rather than bolted on:
   working even if they cannot do it themselves right now.
 - **A clear statement of what is needed**, so someone on an iPhone knows to
   come back on an Android device rather than concluding the project is broken.
-- **A retry**, for the timeout case.
+- **A retry** for the timeout case — cheap to offer, and sometimes the runtime
+  has recovered by the time the user taps it.
 
 A large share of the people who open a link to a WebXR experience cannot run
 it — on iOS, none of them can. What share exactly depends on your audience's

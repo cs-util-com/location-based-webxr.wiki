@@ -54,13 +54,15 @@ Deliberately boring, and each part is a decision:
 
 **Bugs get an address.** "Alignment drifts near the bridge" becomes a ZIP
 attached to an issue. Anyone can load it and see the same thing, on a desktop,
-indoors, at any hour.
+indoors, at any hour — [replaying it in 3D](https://gps.csutil.com/blog/replaying-a-real-walk-on-a-desktop/).
+The [recorder](https://gps.csutil.com/recorder/) is deployed, and the repository ships real
+example sessions so you can try replay before going outside.
 
-**Regressions become detectable.** A recorded session is a fixture. Change the
-fusion, replay the corpus, compare. Without that, every alignment change is
-judged by whether it feels better on a walk you take once — which is a
-measurement with an enormous error bar and a strong bias toward whoever made
-the change.
+**Regressions become detectable.** A recorded session is a fixture: change
+something, replay the whole corpus, and compare across every session at once.
+Without that, an alignment change is judged by whether it felt better on a walk
+someone took once — a measurement with an enormous error bar and a strong bias
+toward whoever made the change.
 
 **Rare conditions get preserved.** The pathological GPS you saw once between
 two glass buildings is a permanent test case rather than an anecdote.

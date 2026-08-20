@@ -60,7 +60,8 @@ A few consequences fall out:
   GPS truth moves it away from where they aimed.
 - **A shareable placement** — the thing another person opens by link — is
   necessarily GPS-anchored. There is nothing else to send.
-- **A HUD element** is neither. It belongs to the camera, not the world.
+- **A HUD element** is neither. It belongs to the camera, not the world — and
+  in a WebXR session that has [its own set of rules](https://gps.csutil.com/blog/hud-stacking-in-webxr/).
 
 ## The failure modes
 

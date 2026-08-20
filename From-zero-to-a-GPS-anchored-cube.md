@@ -109,7 +109,9 @@ Not everything in a location-based app wants a location.
 
 ## What to expect on your first run
 
-- **Android, Chrome, ARCore.** iOS does not expose WebXR AR.
+- **Android, Chrome, ARCore.** iOS does not expose WebXR AR — see
+  [capability gating](https://gps.csutil.com/blog/capability-gating-that-cannot-hang/) for what to
+  show the half of your visitors who cannot run it.
 - **HTTPS or localhost.** WebXR and geolocation both require a secure context;
   for phone testing, either deploy or use a tunnel.
 - **Outdoors, and walk.** Standing still in a doorway is the worst case for
@@ -124,6 +126,13 @@ Not everything in a location-based app wants a location.
 ## Where to go next
 
 Once the cube stays put, the interesting questions are which object type each
-piece of your content should be, and how to make placements survive a reload
-and a share. The persistent-anchor starter is the next rung: the same idea plus
-URL-based persistence, so a placement can be sent to someone else's phone.
+piece of your content should be — [session-local or
+GPS-anchored](https://gps.csutil.com/blog/session-local-or-gps-anchored/) — and how to make
+placements survive a reload and a share.
+
+The [persistent-anchor starter](https://gps.csutil.com/starter/) is the next rung: the same
+idea plus URL-based persistence, so a placement can be opened on someone else's
+phone and land in the same physical spot. It runs in a browser, so you can try
+that before writing any code. The [example this article
+describes](https://gps.csutil.com/minimal/) is deployed too, and both live in
+[the repository](https://github.com/cs-util-com/location-based-webxr).

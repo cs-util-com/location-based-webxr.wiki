@@ -68,10 +68,12 @@ becomes a usable one.
 
 - **Print at any scale.** Someone can reprint the code larger for a new
   location and nothing needs updating anywhere.
-- **Size stops being something a human must get right.** The marker descriptor
-  still *has* a physical-size field, and an authored value is still honoured —
-  measurement makes it optional rather than absent, and gives the system a
-  number to fall back to when depth is unavailable.
+- **Size stops being something a human must get right — if they leave it
+  blank.** The precedence is worth knowing and is the opposite of what you might
+  assume: an authored `physicalSizeM` on the marker descriptor **wins**, and
+  the depth measurement is the fallback used when none is given. So the
+  measurement removes the obligation to supply a number; it does not override a
+  number someone supplied wrongly.
 - **A consistency check for free.** If the measured size disagrees wildly with
   the expectation, something is wrong: wrong marker, bad depth, or a
   reflection. That is a rejection signal you would not otherwise have.

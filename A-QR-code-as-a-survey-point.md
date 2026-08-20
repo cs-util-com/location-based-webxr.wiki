@@ -58,8 +58,8 @@ observations, and this produces them.
 feature you can switch on today.** Detection, the pose solver, the size
 measurement from depth, the stability window and the vote builder all exist and
 are covered by tests. What does not exist is an app that wires them together —
-the QR demo is deliberately geo-less and casts no GPS vote, and no other
-consumer calls the vote builder. If you want marker-seeded alignment in your
+the [QR demo](https://gps.csutil.com/qr-demo/) is deliberately geo-less and casts no GPS
+vote, and no other consumer calls the vote builder. If you want marker-seeded alignment in your
 own app, the parts are there and the assembly is yours. That is a fair thing to
 offer and an unfair thing to imply is finished, so: it is the former.
 
@@ -94,15 +94,19 @@ needs the code to *open* should not pay to keep looking for it.
 
 Solving a marker pose accurately in practice needs more than a detector:
 
-- The code's **physical size** must be known — and it can be measured from the
-  depth map rather than hard-coded, which removes an entire class of "we
-  printed it at 90 % scale" errors.
+- The code's **physical size** must be known — and it can be
+  [measured from the depth
+  map](https://gps.csutil.com/blog/measuring-a-qr-codes-real-size-from-the-depth-map/) rather than
+  hard-coded, which removes an entire class of "we printed it at 90 % scale"
+  errors.
 - The solved pose must be **stabilised** across frames, because a single
   detection has noise in its corner positions.
-- Implausible poses must be **rejected**, including against the reconstructed
-  surface of the room.
-- Detection must run on a **duty cycle**, not every frame.
+- Implausible poses must be [**rejected against the reconstructed
+  surface**](https://gps.csutil.com/blog/poses-that-contradict-the-world/) of the room.
+- Detection must run on a [**duty cycle**](https://gps.csutil.com/blog/detection-duty-cycles/), not
+  every frame.
 
-Each of those is a post of its own. Together they are why "just detect a QR
+There is also the [pose solver itself](https://gps.csutil.com/blog/planar-pnp-without-opencv/), which
+turned out to need no computer-vision dependency at all. Together they are why "just detect a QR
 code" is more work than it sounds — and why having it in a framework is worth
 more than the sum of its parts.

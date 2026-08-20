@@ -29,6 +29,11 @@ than is comfortable.
 
 In every case the residual is small. Something else has to object.
 
+Two of these — the ambiguity flip and a wrong size assumption — are about the
+pose's *orientation and scale*, and the check described below does not address
+them. What it does address is the crudest and most common one: a pose that puts
+the marker somewhere no physical thing could be.
+
 ## The device already has an opinion
 
 If the session is capturing depth, the framework is accumulating an

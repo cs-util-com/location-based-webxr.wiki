@@ -54,8 +54,9 @@ feature.
 Doing it properly turns out to have one non-obvious constraint worth knowing
 before anyone tries: **do not export earth-centred coordinates.** Every common
 Gaussian-splatting trainer stores geometry in 32-bit floats, and at earth-radius
-magnitudes a single float step is about 0.4 m — positions snap to a lattice and
-the optimiser stalls. A local east-north-up frame with a recorded origin is the
+magnitudes the gap between two representable values is half a metre — positions
+snap to that lattice, and the gradients that should nudge them are smaller than
+one step, so the optimiser stalls. A local east-north-up frame with a recorded origin is the
 representation that survives the whole chain, and COLMAP's model files have
 nowhere to record that origin, so it has to travel in a sidecar of your own.
 
@@ -68,9 +69,11 @@ nowhere to record that origin, so it has to travel in a sidecar of your own.
   with [colmapview.github.io](https://colmapview.github.io/).
 - **Site documentation** — walk a site once and keep a 3D record of how it
   looked on that date, with the GPS track alongside it to place it.
-- **Content authoring** — reconstruct the place, author AR content against the
-  reconstruction indoors, deploy it to the real location where the alignment
-  puts it back in the same spot.
+- **Content authoring** — reconstruct the place and author AR content against
+  the reconstruction indoors rather than on site. Getting the result back to
+  the real location at the right coordinates needs the georeferencing step
+  above, so today this works within a session's own frame rather than across
+  devices.
 - **Evaluation** — a reconstruction is an independent check on the alignment.
   If your fused trajectory and the SfM-recovered trajectory disagree, one of
   them is wrong, and that is information you did not have before.

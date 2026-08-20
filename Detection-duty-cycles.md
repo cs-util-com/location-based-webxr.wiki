@@ -43,10 +43,11 @@ Three consequences, in increasing order of severity:
 
 Almost nothing, because of what is on the other side of the calculation.
 
-(The camera does not really hand you sixty usable frames a second either —
-30 fps is the common delivery rate on Android, and the scheduler's own guidance
-targets something like 5–10 Hz for QR. The 60 in the heading is the number
-people reach for, which is precisely the habit worth breaking.)
+(Note the sleight of hand in that opening, too: sixty is the *render* rate.
+How often a fresh camera texture actually becomes available is a separate,
+usually lower number, and the scheduler's own guidance targets something like
+5–10 Hz for QR regardless. Reaching for the render rate when reasoning about
+sensor work is precisely the habit worth breaking.)
 
 A person pointing a phone at a printed code holds it there for a second or
 more — they are aiming, deliberately. At 10 Hz you get ten chances at that

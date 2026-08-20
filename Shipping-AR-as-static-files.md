@@ -3,7 +3,7 @@ blog-meta
 status: draft
 date: 2026-08-20
 slug: shipping-ar-as-static-files
-description: What the release loop looks like when there is no store, no review and no version matrix — and what replaces them.
+description: One live version, no store review, and a deploy that is a git push — what a release loop looks like with the gates removed, and what has to replace them.
 tags: deployment, webxr, release, ci
 -->
 
@@ -78,10 +78,10 @@ signage, QR codes at the place itself, and whatever the web can be persuaded to
 surface. This is the genuine cost of leaving the store, and it is paid in
 marketing rather than engineering.
 
-**Caching would be your problem.** Service workers are what would make the
-page work offline — and they make "why is the user still on last week's build"
-possible in the same breath. Nothing here uses one yet, which is why the
-offline story currently stops at the computation.
+**Caching, if you add it, becomes your problem.** A service worker is what
+makes a page work offline — and it introduces "why is the user still on last
+week's build" in the same breath, which is a sharper risk when there is one
+live version and no staged rollout. Nothing here uses one yet.
 
 **Device support is narrower.** WebXR `immersive-ar` means ARCore-class
 Android today. That is not a deployment question, but it is the first question

@@ -43,10 +43,11 @@ transparent container that is invisible but still swallows taps across a large
 area. The AR interaction stops working and the cause is invisible — the
 element you cannot see is the one eating the event.
 
-This project has hit both halves. The recorded incident was the nesting one:
-sibling HUD elements disappearing once the session began, because the overlay
-shows only its own subtree. Tap-absorption is what the same layout mistake
-produces when the element is present but invisible. Either way you only find it
+There is a second, worse version of the same mistake, and it is the one this
+project actually hit: the element is not merely invisible, it is **gone**.
+Sibling HUD elements vanished the moment the session began, because the browser
+composites the overlay root's subtree and nothing else. Same root cause —
+something is in the wrong place in the DOM — and you find either of them only
 by suspecting the overlay first.
 
 ## The convention that keeps it manageable

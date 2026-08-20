@@ -11,18 +11,19 @@ tags: vps, ar, gps, webxr
 
 A visual positioning service localises a phone by matching what its camera
 sees against a pre-built 3D map of a place. Where one exists and is current,
-it is excellent — decimetre-class or better, near-instant, and unbothered by
-the multipath that ruins GNSS between tall buildings.
+it is excellent — far more precise than GNSS, near-instant, and unbothered by
+the multipath that ruins satellite positioning between tall buildings.
 
 This project does not use one. That is a trade, not an oversight, and the
 trade is worth stating from the losing side first.
 
 ## What you actually give up
 
-**Accuracy, by an order of magnitude.** A good VPS fix is decimetre-class or
-better. GPS↔AR fusion is sub-metre. If your content must align to a doorframe or a
-piece of machinery, no amount of sensor fusion closes that gap, and you should
-use a VPS.
+**Accuracy.** A good VPS fix is decimetre-class or better; GPS↔AR fusion is
+sub-metre. That is a real gap, and it is the difference between content that
+can align to a doorframe and content that can align to a building. If you need
+the former, no amount of sensor fusion gets you there, and you should use a
+VPS.
 
 **Instant convergence.** A VPS localises from a single good camera frame. A
 fusion approach needs the user to move before the estimate tightens, so the

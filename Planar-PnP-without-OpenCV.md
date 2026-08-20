@@ -41,9 +41,12 @@ corners almost equally well, which is why a naive marker overlay flickers
 between two orientations — the solver is switching between two answers that
 are both technically correct.
 
-Handling that means generating both candidates and choosing between them —
-using reprojection error where it discriminates, and temporal consistency
-where it does not.
+Handling that means generating both candidates and choosing between them. This
+implementation picks by reprojection error alone — the lower-residual candidate
+wins, with no memory of the previous frame. That is simple and stateless, and
+it is also where a flickering overlay comes from when the two residuals are
+nearly equal: a temporal tiebreak is the obvious next refinement, and it is not
+in there today.
 
 ## The pieces this needs
 
