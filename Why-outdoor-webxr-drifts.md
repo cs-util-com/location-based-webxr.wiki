@@ -25,7 +25,7 @@ To put a model at a latitude and longitude, something has to estimate the transf
 
 Walking gives the fit its geometry. The shape of the path in local coordinates has to match the shape of the path in GPS coordinates, and only some rotations and offsets make both agree. The same mechanism lets the heading come from the user's motion instead of the compass once they have walked a few metres. Standing still teaches the estimate about receiver noise, not about geometry, so the first moments of a session are its weakest.
 
-How fast does it improve? The framework README deliberately quotes no single convergence time. The one measurement the project has, over 51 recordings, puts the median at about two minutes to come within a metre of the estimate's own final answer, with about 7 m still left at about twenty seconds. That number measures distance to the final answer, not to surveyed ground truth, and it rests on that one corpus. The READMEs describe the accuracy as "sub-meter, not centimeter"; the convergence measurement does not test that statement, so read it as the project's claim until a measurement against surveyed points exists.
+How fast does it improve? The framework README deliberately quotes no single convergence time. The one measurement the project has, over 51 recordings, puts the median at about two minutes to come within a metre of the estimate's own final answer, with about 7 m still left at about twenty seconds. That number measures distance to the final answer, not to surveyed ground truth, and it rests on that one corpus. No measurement against surveyed points exists yet, so the project makes no claim of sub-meter accuracy against the real world.
 
 ## How a correction reaches the screen
 
