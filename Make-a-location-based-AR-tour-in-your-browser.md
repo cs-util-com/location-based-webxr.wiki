@@ -1,7 +1,7 @@
 <!--
 blog-meta
-status: draft
-date: 2026-12-26
+status: published
+date: 2026-12-21
 slug: make-a-location-based-ar-tour-in-your-browser
 description: Build an AR walking tour on a computer, share it as one file, and let visitors start it from a printed code. What works today, and on which phones.
 tags: ar, tours, museums, education

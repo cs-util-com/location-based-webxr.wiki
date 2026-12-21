@@ -1,7 +1,7 @@
 <!--
 blog-meta
-status: draft
-date: 2026-12-26
+status: published
+date: 2026-12-21
 slug: why-outdoor-webxr-drifts
 description: Outdoor web AR content moves for two separate reasons: the phone's own tracking, and the fit between that tracking and GPS. What each layer does, and what a printed code adds.
 tags: webxr, ar, gps, three.js
