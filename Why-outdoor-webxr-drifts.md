@@ -1,110 +1,83 @@
 <!--
 blog-meta
 status: draft
-date: 2026-08-20
+date: 2026-12-26
 slug: why-outdoor-webxr-drifts
-description: Markerless AR in an empty field is supposed to fall apart. Which layer actually drifts, and which layer fixes it.
+description: Outdoor web AR content moves for two separate reasons: the phone's own tracking, and the fit between that tracking and GPS. What each layer does, and what a printed code adds.
 tags: webxr, ar, gps, three.js
 -->
 
-# Why outdoor WebXR drifts, and which layer is actually to blame
+# Why outdoor WebXR drifts, and which layer is to blame
 
-Every time someone hears "location-based AR in the browser", the same
-objection arrives, and it is a good one:
+Content in outdoor web AR can move for two separate reasons, and each has its own fix. The phone's own tracking can lose its footing, or the fit between that tracking and GPS can be off. This project works only on the second. Knowing which layer moved tells you whether a printed QR code, a short walk or nothing at all will help.
 
-> Markerless tracking falls apart outdoors. In an open park there are almost no
-> stable feature points to track. Your content will swim.
+## Layer one: the phone tracks itself
 
-The objection is right about the physics and wrong about the architecture. It
-collapses two different layers into one, and once you separate them the
-question becomes answerable instead of rhetorical.
+When a page enters a WebXR `immersive-ar` session, the browser's AR runtime fuses the camera with the motion sensors and reports the phone's pose (position and rotation, 6 degrees of freedom) every frame. On Android that runtime is ARCore. The framework consumes this pose and does not reimplement it. The framework README says that this odometry stays usable through short stretches with few visual features, such as a lawn.
 
-## Two layers, two jobs
+The project supports this layer on Android with Chrome only. Safari and the other mainstream iOS browsers do not offer `immersive-ar` sessions, so on an iPhone the recorder app switches to replay mode and the tour page offers a "Copy link" button for a phone that can run AR.
 
-**Layer one is visual-inertial odometry, and it is not ours.** When you enter
-an `immersive-ar` session, the device's own AR stack is already fusing the
-camera with the IMU to produce local 6-DoF pose at frame rate. That fusion is
-why tracking survives a stretch of featureless grass at all: when the camera
-has little to say, the inertial half carries the pose for a while.
+Layer one decides whether a virtual cube stays on the ground while you step around it. Its coordinate system starts wherever the session started and points wherever the phone pointed. It knows nothing about north or latitude.
 
-(In practice this means ARCore on Android. iOS does not expose WebXR AR at
-all — ARKit is its native counterpart, not something a web page can reach
-today.) This layer decides whether your virtual
-cube stays on the ground as you step around it. A WebXR framework does not
-reimplement it, and should not — it consumes it.
+## Layer two: fitting the local frame to the planet
 
-**Layer two is the mapping from that local pose to the real world**, and this
-is the layer that people actually mean when they say "location-based". Your
-odometry gives you a coordinate system whose origin is wherever the session
-happened to start, pointing wherever the phone happened to be pointing. To
-put a model at a specific latitude and longitude, something has to work out
-the transform between that arbitrary local frame and the Earth. That is what
-`gps-plus-slam-js` does: it continuously estimates the GPS↔AR alignment and
-refines it as observations accumulate.
+To put a model at a latitude and longitude, something has to estimate the transform between that arbitrary local frame and the Earth. The alignment core, the npm package `gps-plus-slam-js`, does that. Each GPS fix is one noisy observation, paired with the odometry pose of the same moment; the core fits the transform to the fixes it holds, weighted and with outlier rejection, and refines it as fixes arrive instead of re-snapping to each one.
 
-Conflating the two produces the wrong prediction. The worry "sparse features
-means my content swims" is a layer-one worry, and it is largely handled by a
-mature native AR stack you get for free. The real question for layer two is
-different: *how accurately do you know where the local frame sits on the
-planet, and how does that estimate behave over time?*
+Walking gives the fit its geometry. The shape of the path in local coordinates has to match the shape of the path in GPS coordinates, and only some rotations and offsets make both agree. The same mechanism lets the heading come from the user's motion instead of the compass once they have walked a few metres. Standing still teaches the estimate about receiver noise, not about geometry, so the first moments of a session are its weakest.
 
-## What layer two can and cannot promise
+How fast does it improve? The framework README deliberately quotes no single convergence time. The one measurement the project has, over 51 recordings, puts the median at about two minutes to come within a metre of the estimate's own final answer, with about 7 m still left at about twenty seconds. That number measures distance to the final answer, not to surveyed ground truth, and it rests on that one corpus. The READMEs describe the accuracy as "sub-meter, not centimeter"; the convergence measurement does not test that statement, so read it as the project's claim until a measurement against surveyed points exists.
 
-Raw GPS jitters by metres, and altitude is the channel to trust least. If you
-naively snapped your scene to each new GPS reading, your content would twitch
-several metres on every update — the failure everyone has seen in a
-location-based app that draws a marker at your reported position.
+## How a correction reaches the screen
 
-The fix is not to smooth the GPS harder. It is to treat each GPS reading as
-one noisy observation of a transform you are estimating, alongside the
-odometry that tells you precisely how you moved between readings. Walking
-gives the estimator a baseline: the shape of your path in local coordinates
-has to match the shape of your path in GPS coordinates, and only some
-alignments make both true at once. That is why the honest claim is
-motion-dependent: the estimate improves as you walk and is at its worst when
-you stand still. How *fast* it improves is a number worth treating carefully —
-short rules of thumb circulate, and this project's own corpus measurements are
-less flattering than they are. [The piece on measuring
-alignment](https://gps.csutil.com/blog/knowing-the-alignment-works/) says what has actually been
-measured and what has not.
+Since framework 1.32.0 (2026-11-24) the alignment is applied in one place: the matrix of `arWorldGroup`, the group that holds the camera and the AR content. Every alignment change, large or small, is copied into that matrix in the frame it arrives. The framework does not ease it, so the whole view moves at once and no object slides against the others while you look at it. An app that wants smoothing adds it itself; the recorder app does this for its live AR view.
 
-Two things follow, and both are worth saying plainly:
+Single objects get one more rule. An object placed with `createGpsAnchor` holds its pose while any part of it is on screen and takes its own remaining correction once it is out of view, however large that correction is. A code lock and a tracking reset are the exceptions: there it corrects at once. Objects the user creates during a session (a drawn path, a dropped marker) can live in the local frame and ignore GPS entirely.
 
-- **Global placement is GPS-accurate.** Sub-metre, not centimetre. If your
-  experience needs a label to sit on a particular building, that is enough. If
-  it needs to sit on a particular brick, it is not.
-- **Local stability is motion-dependent, not guaranteed.** Standing still at
-  the start of a session is the worst case, because nothing has yet
-  constrained the fit.
+So when the estimate improves, the user can see the whole world shift at once, but not one label sliding away from the others while it is in view.
 
-If you need precision from the very first frame instead of after a few
-seconds of walking, there is a different lever: a printed marker at a surveyed
-spot can supply a high-confidence position fix that seeds the alignment
-immediately. The components for that — detection, pose solving, and turning a
-solved pose into observations the fusion consumes — exist and are tested,
-though wiring them into an app is currently work you would do yourself. There
-is [a whole post on that](https://gps.csutil.com/blog/a-qr-code-as-a-survey-point/).
+## What a printed code adds
 
-## Why this framing matters for what you build
+GPS alignment is weakest at the start, and a printed QR code at a known position fills that gap. The framework detects the code with the browser's built-in `BarcodeDetector`, solves its pose in plain JavaScript and turns that pose into synthetic GPS observations. These votes enter through the same action as the phone's own fixes, and each weighs about as much as one fix, so the code does not rigidly re-anchor the scene. Under the core's default setting a bad detection can still be rejected as an outlier. The tour viewer uses a softer setting that down-weights votes instead of discarding them, so a code saved at the wrong spot pulls the placement toward it for several minutes. In a test with a code saved 15 m off, the placement was still about 14 m from the GPS answer 300 s after the code's votes had ended.
 
-Once the layers are separate, design decisions stop being guesses:
+The tour viewer at gps.csutil.com uses this today. A visitor scans the hung code, which opens the tour's start page, and taps "Start the tour". In AR the page places nothing until the phone has recognised the code and its votes have corrected the placement. After 10 s without a lock the page offers "Continue with GPS only (less accurate)". After the last lock the code keeps voting on every device GPS fix: at full strength for two minutes, then fading linearly to zero over two more, so the hold passes back to GPS gradually. A tour whose file carries no measured code is placed by GPS at once, and the page says so.
 
-- Content that must be **exactly** on a spot, immediately, wants a marker.
-- Content that must be **roughly** in a place and **stable** once you are
-  there — a waypoint arrow, a trail marker, a label on a statue — is exactly
-  what GPS↔AR alignment is for.
-- Content the user creates **during** the session — a drawn path, a dropped
-  pin — can live purely in the local frame and never care about GPS at all.
+The tour viewer casts 16 votes per lock. In the simulation that number was chosen on (exact odometry, no GPS noise, votes on a 30 m ring, the soft setting above), 16 left the code 0.27 to 0.28 m off at the end of a 15-minute walk, while 8 votes left it 0.31 to 0.37 m off after eight minutes. The source comment names what would reverse the choice: the solver's cost per fix on a phone (not measured), a session with several codes, or walks beyond about 16 to 17 minutes (extrapolated).
 
-The last one surprises people. Not everything in a location-based app needs a
-location.
+## What this means for a design
 
-## Check it rather than believing it
+- Content that must sit on one spot from the moment the code is read wants a printed code at a known position.
+- Content that must be roughly in a place and stable once you are there (a waypoint arrow, a label on a statue) fits GPS alignment, as long as the user walks for a minute or two first.
+- Content the user creates during the session can stay in the local frame and never needs GPS.
 
-The unusual thing about doing this on the web is that evaluation costs
-nothing. There is no build to install and no store review between you and the
-question. Open [the anchor demo](https://gps.csutil.com/starter/) on an ARCore-capable phone, walk
-outside, drop an object, and walk a circle around it. The
-[source is on GitHub](https://github.com/cs-util-com/location-based-webxr) if you would rather read it first. Either it
-holds its spot or it does not, and you will know within a minute which claims
-in this post survive contact with your own park.
+## Try it
+
+The [anchor demo](https://gps.csutil.com/starter/) runs on an Android phone with Chrome and ARCore: place an object outside and walk around it. The [tour maker](https://gps.csutil.com/tour/) shows the code-first flow. The framework and both apps are [on GitHub](https://github.com/cs-util-com/location-based-webxr) under the Apache License 2.0; the alignment core is a closed-source npm package with a free key.
+
+<!--
+sources (all paths at main of cs-util-com/location-based-webxr, read 2026-12-21; URLs probed with curl, 200)
+- Two layers, framework consumes ARCore odometry, usable through sparse features: GpsPlusSlamJs_AppFramework/README.md:52-58; README.md:48-52
+- iOS has no immersive-ar; recorder switches to replay; project supports Chromium on Android: GpsPlusSlamJs_RecorderApp/README.md:304-306
+- Tour page "Copy link" on a phone that cannot run AR: GpsPlusSlamJs_TourViewer/README.md:145-147
+- Android + Chrome only: GpsPlusSlamJs_TourViewer/README.md:13-14; GpsPlusSlamJs_Landing/index.html:1518-1521
+- Core aligns odometry with GPS, refines live, no re-snap: GpsPlusSlamJs_AppFramework/README.md:57; README.md:22 (outlier-rejected observations); GpsPlusSlamJs_AppFramework/src/ar/qr/qr-gps-vote.ts.md:3-4 (weighted alignment + outlier rejection)
+- Walking gives the baseline (shape of tracks): GpsPlusSlamJs_AppFramework/README.md:64
+- Heading from motion after a few metres: GpsPlusSlamJs_AppFramework/README.md:68
+- Standing still = receiver noise, not geometry: README.md:52; first moments weakest: GpsPlusSlamJs_AppFramework/README.md:58
+- No single convergence time; 51 recordings, median ~2 min to within 1 m of own final answer, ~7 m at ~20 s, different quantities: GpsPlusSlamJs_AppFramework/README.md:58,65; README.md:52
+- "sub-meter, not centimeter": GpsPlusSlamJs_AppFramework/README.md:58; README.md:52
+- arWorldGroup carries the camera: GpsPlusSlamJs_AppFramework/README.md:245
+- 1.32.0 2026-11-24, alignment copied into arWorldGroup.matrix in the frame it arrives, no easing, smoothing belongs to the app: GpsPlusSlamJs_AppFramework/CHANGELOG.md:442-453; GpsPlusSlamJs_AppFramework/README.md:263 (end of item 3)
+- Recorder adds its own smoothing for live AR: GpsPlusSlamJs_AppFramework/CHANGELOG.md:459-461; GpsPlusSlamJs_RecorderApp/src/ar/wire-ar-scene.ts:38,121
+- createGpsAnchor defers on-screen correction regardless of size; corrects at once at code lock and tracking frame switch: GpsPlusSlamJs_AppFramework/README.md:70,263; GpsPlusSlamJs_MinimalExample/README.md:34-41
+- Session-local content in arWorldGroup: GpsPlusSlamJs_AppFramework/README.md:69,262
+- QR detection with native BarcodeDetector: GpsPlusSlamJs_AppFramework/src/ar/qr/qr-frontend.ts.md:3-5; pure-JS pose solving: GpsPlusSlamJs_AppFramework/README.md:24 (pure-JS planar PnP)
+- Tour viewer soft trimming (down-weights, drops no pair), wrong code pulls for minutes, 14.16 m off 300 s after keep-alive at a 15 m offset: GpsPlusSlamJs_TourViewer/src/qr-vote-keep-alive.ts.md:101-111; GpsPlusSlamJs_TourViewer/src/viewer-vote-sink.ts.md:14-24
+- Votes through recordGpsEvent, about one GPS fix each, no rigid re-anchor, outlier trim can reject: GpsPlusSlamJs_AppFramework/src/ar/qr/qr-gps-vote.ts.md:3-9
+- Tour viewer feeds code votes into fusion: GpsPlusSlamJs_TourViewer/src/qr-vote-keep-alive.ts:36-39,201-210
+- Start page and "Start the tour" first; places nothing until code recognised and votes corrected placement; 10 s GPS-only offer; no measured code = GPS at once and says so: GpsPlusSlamJs_TourViewer/README.md:29-34,152-162
+- Keep-alive: re-votes after every device fix, 120 s hold, 120 s linear fade: GpsPlusSlamJs_TourViewer/src/qr-vote-keep-alive.ts.md:5-9,17-20; GpsPlusSlamJs_TourViewer/src/qr-viewer-mode.ts:120,127,260-263
+- 16 votes per lock; simulation with exact odometry, no GPS noise, 30 m ring, soft trim; 0.27-0.28 m at 900 s vs 0.31-0.37 m for 8; reversers: GpsPlusSlamJs_TourViewer/src/qr-viewer-mode.ts:100-112
+- Design guidance (marker for instant precision, GPS for roughly-placed stable content, local frame for user content): README.md:54; GpsPlusSlamJs_AppFramework/README.md:60,69
+- Apache-2.0 repo, closed core, free key: LICENSE; README.md:97-106
+- Links: https://gps.csutil.com/starter/ (200), https://gps.csutil.com/tour/ (200), https://github.com/cs-util-com/location-based-webxr (200)
+-->
