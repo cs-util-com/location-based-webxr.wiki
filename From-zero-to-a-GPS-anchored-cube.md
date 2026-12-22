@@ -121,5 +121,5 @@ session, are in [the scene-graph convention](https://github.com/cs-util-com/loca
 - Make placements survive a reload and a share. The
   [persistent-anchor starter](https://gps.csutil.com/starter/) is the same idea
   plus URL-based persistence, so a placement can be opened on someone else's
-  phone and land in the same physical spot. It runs in a browser, so you can try
+  phone and shows up at about the same place. It runs in a browser, so you can try
   that before writing any code.
