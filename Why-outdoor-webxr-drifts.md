@@ -9,7 +9,7 @@ tags: webxr, ar, gps, three.js
 
 # Why outdoor WebXR drifts, and which layer is to blame
 
-Content in outdoor web AR can move for two separate reasons, and each has its own fix. The phone's own tracking can lose its footing, or the fit between that tracking and GPS can be off. This project works only on the second. Knowing which layer moved tells you whether a printed QR code, a short walk or nothing at all will help.
+Content in outdoor web AR can move for two separate reasons, and each has its own fix. The phone's own tracking can lose its footing, or the fit between that tracking and GPS can be off. This project works mainly on the second. Knowing which layer moved tells you whether a printed QR code, a short walk or nothing at all will help.
 
 ## Layer one: the phone tracks itself
 
@@ -17,7 +17,7 @@ When a page enters a WebXR `immersive-ar` session, the browser's AR runtime fuse
 
 The project supports this layer on Android with Chrome only. Safari and the other mainstream iOS browsers do not offer `immersive-ar` sessions, so on an iPhone the recorder app switches to replay mode and the tour page offers a "Copy link" button for a phone that can run AR.
 
-Layer one decides whether a virtual cube stays on the ground while you step around it. Its coordinate system starts wherever the session started and points wherever the phone pointed. It knows nothing about north or latitude.
+Layer one decides whether a virtual cube stays on the ground while you step around it. Its coordinate system starts wherever the session started and points wherever the phone pointed. It knows nothing about north or latitude. If an app switches it on, the framework moves placed content back after a jump of this tracking.
 
 ## Layer two: fitting the local frame to the planet
 
@@ -29,9 +29,9 @@ How fast does it improve? The framework README deliberately quotes no single con
 
 ## How a correction reaches the screen
 
-Since framework 1.32.0 (2026-11-24) the alignment is applied in one place: the matrix of `arWorldGroup`, the group that holds the camera and the AR content. Every alignment change, large or small, is copied into that matrix in the frame it arrives. The framework does not ease it, so the camera and everything in the group move together, and nothing in the group slides against the rest while you look at it. An app that wants smoothing adds it itself; the recorder app does this for its live AR view.
+Since framework 1.32.0 (2026-11-24) an app switches the alignment on with one call, `enableArWorldGroupAlignment`, and it is then applied in one place: the matrix of `arWorldGroup`, the group that holds the camera and the AR content. Every alignment change, large or small, is copied into that matrix in the frame it arrives. The framework does not ease it, so the camera and everything in the group move together, and nothing in the group slides against the rest while you look at it. An app that wants smoothing adds it itself; the recorder app does this for its live AR view.
 
-Single objects get one more rule. An object placed with `createGpsAnchor` holds its pose while any part of it is on screen and takes its own remaining correction once it is out of view, however large that correction is. The exceptions, where it corrects at once, are a code lock, a tracking reset and the first placement of an anchor created with `skipBootstrap`.
+Single objects get one more rule. An object placed with `createGpsAnchor` holds its pose while any part of it is on screen and takes its own remaining correction once it is out of view. Small differences are left alone: by default anything under about 2 m, and more for an object further away. The exceptions, where it corrects at once, are a code lock, a tracking reset and the first placement of an anchor created with `skipBootstrap`.
 
 ## What a printed code adds
 
@@ -64,6 +64,8 @@ sources (all paths at main of cs-util-com/location-based-webxr, read 2026-12-21;
 - No single convergence time; 51 recordings, median ~2 min to within 1 m of own final answer, ~7 m at ~20 s, different quantities: GpsPlusSlamJs_AppFramework/README.md:58,65; README.md:52
 - No claim of sub-meter accuracy against the real world ("Global placement is as accurate as GPS; local placement can reach sub-meter consistency after some walking"): GpsPlusSlamJs_AppFramework/README.md:60; README.md:56
 - arWorldGroup carries the camera: GpsPlusSlamJs_AppFramework/README.md:245
+- Opt-in correction of placed content after a tracking jump (enableArSpaceCorrection, 1.32.0): GpsPlusSlamJs_AppFramework/CHANGELOG.md, "AR-space content correction"
+- Anchor correction threshold, default 2 m, growing with distance: GpsPlusSlamJs_AppFramework/src/visualization/gps-anchor.ts:297,502
 - 1.32.0 2026-11-24, alignment copied into arWorldGroup.matrix in the frame it arrives, no easing, smoothing belongs to the app: GpsPlusSlamJs_AppFramework/CHANGELOG.md:442-453; GpsPlusSlamJs_AppFramework/README.md:263 (end of item 3)
 - Recorder adds its own smoothing for live AR: GpsPlusSlamJs_AppFramework/CHANGELOG.md:459-461; GpsPlusSlamJs_RecorderApp/src/ar/wire-ar-scene.ts:38,121
 - createGpsAnchor defers on-screen correction regardless of size; corrects at once at code lock, tracking frame switch and the first placement of a skipBootstrap anchor: GpsPlusSlamJs_AppFramework/README.md:72,265; GpsPlusSlamJs_MinimalExample/README.md:34-41
