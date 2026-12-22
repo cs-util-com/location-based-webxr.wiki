@@ -29,6 +29,7 @@
 - [Why we never re-snap](Why-we-never-re-snap-on-a-GPS-update)
 - [Correcting anchors unseen](Correcting-anchors-while-nobody-is-looking)
 - [Knowing the alignment works](Knowing-the-alignment-works)
+- [Two phones, one anchor](Two-phones-one-anchor)
 
 **QR codes**
 
