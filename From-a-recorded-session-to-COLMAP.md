@@ -3,106 +3,92 @@ blog-meta
 status: draft
 date: 2026-08-20
 slug: from-a-recorded-session-to-colmap
-description: Posed camera frames with GPS attached are exactly what photogrammetry and Gaussian splatting want. The AR session already produces them.
+description: Posed camera frames with a GPS track alongside are what photogrammetry and Gaussian splatting want. The AR session already produces them.
 tags: colmap, gaussian-splatting, photogrammetry, reconstruction
 -->
 
 # From a recorded session to COLMAP and Gaussian splatting
 
-A side effect of recording AR sessions is that you end up holding something
-the 3D reconstruction world would like: camera frames that are already
-**posed**, captured on a walk, with GPS attached.
+A recorded AR session contains what 3D reconstruction tools need as input:
+camera frames that are already **posed**, captured on a walk, with a GPS track
+alongside. The recorder writes them into the session ZIP together with a COLMAP
+model (`sparse/0/`: cameras, images and points).
 
 ## Why posed frames matter
 
 Structure-from-motion pipelines like COLMAP normally begin by working out
-where each photo was taken. That step — feature matching, then bundle
-adjustment across every image pair — is the slow and fragile part. It is where
-reconstructions fail on textureless walls, repeated patterns and slow-moving
-capture, and it scales badly with image count.
+where each photo was taken. That step (feature matching between images, then
+bundle adjustment) is the slow and fragile part. It is where reconstructions
+fail on textureless walls, repeated patterns and slow-moving capture, and it
+scales badly with image count.
 
-An AR session skips it. The device's visual-inertial odometry already
-estimated the camera pose for every frame, at frame rate, using both camera and
-IMU. When the recorder captures a camera frame it captures the pose alongside
-it.
+An AR session already has an estimate. The device's visual-inertial odometry
+tracks the camera pose at frame rate, using both camera and IMU, and when the
+recorder captures a camera frame it captures the pose alongside it.
 
-So the input to reconstruction is not "a folder of photos" but "a folder of
-photos with known extrinsics" — a substantially easier problem. Poses can be
-used as initialisation, which converges faster and more reliably, or as
+So the input to reconstruction is a folder of photos with known extrinsics,
+which is a substantially easier problem than a folder of photos. The poses can
+be used as initialisation, which converges faster and more reliably, or as
 constraints.
 
-## And a GPS track that could make it georeferenced
+## Posed, not georeferenced
 
-The second thing the recording carries is a GPS track aligned to those poses.
-That is the raw material for something photogrammetry usually lacks entirely:
-**absolute position and scale**.
-
-A conventional SfM reconstruction is correct only up to an unknown similarity
-transform — right shape, arbitrary scale, arbitrary position, arbitrary
+A conventional structure-from-motion reconstruction is correct only up to an
+unknown similarity transform: right shape, but arbitrary scale, position and
 orientation. Getting it into world coordinates normally means ground control
-points or manual alignment. Here the transform between local and world
-coordinates is the thing the whole system estimates anyway, so the ingredients
-are already in the ZIP.
+points or manual alignment.
 
-**Being precise about the current state: the export is posed, not
-georeferenced.** The camera poses are written in the AR session's own frame,
-and no alignment is applied to them. The GPS track ships alongside, so a
-consumer holding both can georeference the result themselves — but the exporter
-does not do it for them, and saying otherwise would be describing a plan as a
-feature.
+A recording has the raw material for absolute position and scale, because it
+also carries a GPS track, time-synchronised with the poses. The transform
+between local and world coordinates is what the whole system estimates anyway.
 
-Doing it properly turns out to have one non-obvious constraint worth knowing
-before anyone tries: **do not export earth-centred coordinates.** Every common
-Gaussian-splatting trainer stores geometry in 32-bit floats, and at earth-radius
-magnitudes the gap between two representable values is half a metre — positions
-snap to that lattice, and the gradients that should nudge them are smaller than
-one step, so the optimiser stalls. A local east-north-up frame with a recorded origin is the
-representation that survives the whole chain, and COLMAP's model files have
-nowhere to record that origin, so it has to travel in a sidecar of your own.
+**The export does not apply that transform.** The camera poses are written in
+the AR session's own frame, with only a fixed axis flip so that viewers show the
+model upright. Whoever holds both the poses and the GPS track can georeference
+the result themselves.
+
+When you do that, **do not use earth-centred coordinates.** Every common
+Gaussian-splatting trainer stores geometry in 32-bit floats, and at
+earth-radius magnitudes the gap between two representable values is half a
+metre. Positions snap to that lattice, and the gradients that should nudge them
+are smaller than one step, so the optimiser stalls. A local east-north-up frame
+with a recorded origin survives the whole chain. COLMAP's model files have
+nowhere to record that origin, so it has to travel in a sidecar file of your
+own.
 
 ## What people do with it
 
-- **Gaussian splatting**, which wants many posed images from varied
-  viewpoints — precisely the shape of data a walk produces. Recorded ZIPs can
-  be opened directly in third-party tooling such as
-  [LichtFeld-Studio](https://github.com/MrNeRF/LichtFeld-Studio), and viewed
+- **Gaussian splatting** wants many posed images from varied viewpoints.
+  Recorded ZIPs can be opened directly in third-party tools such as
+  [LichtFeld-Studio](https://github.com/MrNeRF/LichtFeld-Studio) and viewed
   with [colmapview.github.io](https://colmapview.github.io/).
-- **Site documentation** — walk a site once and keep a 3D record of how it
-  looked on that date, with the GPS track alongside it to place it.
-- **Content authoring** — reconstruct the place and author AR content against
-  the reconstruction indoors rather than on site. Getting the result back to
-  the real location at the right coordinates needs the georeferencing step
-  above, so today this works within a session's own frame rather than across
-  devices.
-- **Evaluation** — a reconstruction is an independent check on the alignment.
-  If your fused trajectory and the SfM-recovered trajectory disagree, one of
-  them is wrong, and that is information you did not have before.
-- **ML training data** — synchronised camera, depth, pose and GPS is a
-  respectable multimodal dataset, and hard to collect at scale by other means.
+- **Site documentation:** walk a site once and keep a 3D record of how it
+  looked on that date, with the GPS track to place it.
+- **Content authoring:** reconstruct the place and author AR content against
+  the reconstruction indoors rather than on site. Without georeferencing this
+  works within a session's own frame, not across devices.
+- **Evaluation:** a reconstruction is an independent check on the alignment.
+  If your fused trajectory and the trajectory recovered by structure-from-motion
+  disagree, one of them is wrong.
+- **ML training data:** synchronised camera, depth, pose and GPS form a
+  multimodal dataset that is hard to collect at scale by other means.
 
-## Honest limits
+None of this needs a capture rig, only a session recorded with every channel.
+That is a reason to capture more than the immediate task demands: recordings
+made to debug alignment are also a dataset.
+
+## Limits
 
 - **Phone frames captured while walking are not survey photography.** Motion
-  blur, rolling shutter and automatic exposure changes all hurt.
-  The image-quality gate helps here: it drops the worst frames before they are
-  ever stored, which is one of the few places where the gate's saving is
-  banked rather than theoretical.
+  blur, rolling shutter and automatic exposure changes all hurt. The recorder's
+  [image-quality gate](https://github.com/cs-util-com/location-based-webxr/wiki/The-blur-gate)
+  drops the worst frames before they are stored.
 - **Odometry poses drift.** They are excellent locally and accumulate error
   over a long walk, so they are a strong *initialisation* rather than ground
-  truth to be trusted blindly.
+  truth.
 - **GPS gives metres, not centimetres.** Georeferencing inherits GNSS
   accuracy, which is the right precision for placing a building and the wrong
   one for aligning to a doorframe.
 - **Coverage is what the user walked.** Reconstruction quality follows
   viewpoint variety, and a person walking a path provides much less of it than
   someone deliberately orbiting a subject.
-
-## The point
-
-None of this required building a capture rig or a reconstruction pipeline. It
-falls out of recording an AR session honestly — every channel, time-synchronised,
-in a portable file.
-
-Which is a reasonable argument for capturing more than the immediate task
-demands. The recordings made to debug alignment turn out to be a dataset, and
-datasets outlive the reason they were collected.

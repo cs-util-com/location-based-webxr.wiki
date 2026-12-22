@@ -3,100 +3,44 @@ blog-meta
 status: draft
 date: 2026-08-20
 slug: shipping-ar-as-static-files
-description: One live version, no store review, and a deploy that is a git push — what a release loop looks like with the gates removed, and what has to replace them.
+description: One live version, no store review, and a deploy that is a git push: what a web AR release loop looks like, and what has to replace the store's checks.
 tags: deployment, webxr, release, ci
 -->
 
 # Shipping AR as static files
 
-Releasing a native AR app is a process with gates in it: build per platform,
-sign, submit, wait for review, publish, wait for users to update. Releasing a
-web AR experience is `git push`.
+Releasing a web AR experience is a `git push`. A native release has more steps: build per platform, sign, submit, wait for review, publish, wait for users to update. Without those steps a fix is live quickly, and so is a mistake. The project therefore needs its own checks, a quick way back, and its own way to reach users.
 
-That is a genuine advantage and it relocates the difficulty rather than
-removing it.
+## What the deployment is
 
-## What the deployment actually is
+The site is a set of static files. A build script assembles one output tree, with a landing page at the root and each app under its own sub-path, and a CDN serves it. The only server code is a small worker that relays files, for example tour files from Google Drive. There is no per-user state on the server.
 
-For this project: static files. The site is assembled by a build script that
-produces one output tree — a landing page at the root and each demo app under
-its own sub-path — which a CDN serves. No server, no runtime, no per-user
-state.
-
-Consequences worth noticing:
-
-- **Rollback is redeploying the previous build.** No store, no review, no
-  waiting.
-- **Every app ships together.** One tree, one deploy, one version of
-  everything.
-- **Cost is approximately zero** and does not scale with users.
-- **The computation has no server to be offline from.** The alignment runs
-  entirely on-device — no positioning service, no round trip. That is a real
-  property and an unusual one for location-based AR. The *page*, though, is a
-  different matter: these apps have no service worker today, so "install it and
-  use it with no signal" is not yet true, and making it true is filed work
-  rather than a shipped feature.
+- **Rollback is redeploying the previous build.** No store and no review stand in the way.
+- **Every app ships together:** one tree, one deploy, one version of everything.
+- **Serving the files costs approximately nothing,** and the cost does not scale with users.
+- **Positioning needs no server.** The alignment runs on the device, so there is no positioning service to operate or to lose contact with ([what that gives up](https://github.com/cs-util-com/location-based-webxr/wiki/What-you-give-up-by-not-using-a-VPS)).
 
 ## What replaces store review
 
-Store review is a bad quality mechanism, but it is *a* quality mechanism, and
-removing it leaves a gap that something must fill. In practice:
+Store review is a bad quality mechanism, but it is one, and something has to fill the gap.
 
-**The gate before the commit.** Formatting, linting, type-checking, unit
-tests, end-to-end tests and a dead-code check, run on the packages a change
-touches. That is the thing standing between a mistake and production, so it has
-to be trusted, which means it has to be green for real reasons — a flaky test
-in the gate is more corrosive here than in a project with a human review step
-downstream.
+- **Automated checks in two stages.** Each commit runs formatting, linting, type-checking and unit tests for the packages it touches and the packages that depend on them. The pull request adds browser tests and a dead-code check. These checks stand between a mistake and production, so a green run has to be trustworthy: a flaky test does more damage here than in a project with a human review step downstream.
+- **A list of what the checks cannot see.** Some defects show only in the real app; [Testing a sensor-fusion app without going outside](https://github.com/cs-util-com/location-based-webxr/wiki/Testing-a-sensor-fusion-app-without-going-outside) has an example and says what still needs the outdoors.
+- **Deploy previews.** Because deployment is cheap, a branch can have its own URL. Reviewing an AR change then means opening a link on a phone and walking outside, which is the only complete test there is.
 
-**Knowing what the gate cannot see.** A favicon 404 survived many green runs
-in this project because headless Chromium never requests a favicon. No test
-configuration would have caught it; only opening the real app does. Cataloguing
-those blind spots is part of the release discipline, not an admission of
-failure.
+## One live version
 
-**Deploy previews.** Because deployment is cheap, a branch can be a URL. For AR
-specifically that is transformative: reviewing a change means opening a link on
-a phone and walking outside, which is the only complete test that exists.
+A native app has a version matrix; here one version is live. "Which version are you on?" has one answer, bug reports need no version field, and nobody is still on a build from four months ago.
 
-## What replaces the version matrix
+The cost is that there is no staged rollout unless you build one: everyone gets a regression at the same moment. The quick rollback is what makes that acceptable.
 
-Nothing, and that is the win. There is one version live. "Which version are
-you on" has one answer, bug reports need no version field, and there is no
-population of users on a build from four months ago.
+## What is harder than native
 
-The flip side is that there is no staged rollout unless you build one, and
-everyone gets a regression simultaneously. Cheap rollback is what makes that
-acceptable — the honest arrangement is fast forward, fast back, rather than
-slow and careful.
+- **Distribution is your job.** There is no store listing, no store search and no charts. A URL is only as good as the places it appears: for location-based work that means signs, QR codes at the place itself, and whatever web search surfaces. You pay for leaving the store in marketing effort, not in engineering.
+- **Offline use is missing.** The page itself loads over the network, because the apps have no service worker. So "install it and use it with no signal" does not work today, although the positioning would. Adding a service worker brings its own risk: users can stay on last week's build, which hurts more with one live version and no staged rollout.
+- **Fewer devices can run it.** WebXR `immersive-ar` needs an Android phone with ARCore today. [Capability gating that cannot hang](https://github.com/cs-util-com/location-based-webxr/wiki/Capability-gating-that-cannot-hang) covers what to show everyone else.
+- **Permissions have no install step to attach to.** A web app has to ask a person who has only just arrived; [Permissions are where web AR loses people](https://github.com/cs-util-com/location-based-webxr/wiki/Permissions-are-where-web-AR-loses-people) covers when to ask for what.
 
-## The parts that are harder than native
+## Which projects it suits
 
-**Distribution is your problem.** No store listing, no search, no charts. A URL
-is only as good as the places it appears — which for location-based work means
-signage, QR codes at the place itself, and whatever the web can be persuaded to
-surface. This is the genuine cost of leaving the store, and it is paid in
-marketing rather than engineering.
-
-**Caching, if you add it, becomes your problem.** A service worker is what
-makes a page work offline — and it introduces "why is the user still on last
-week's build" in the same breath, which is a sharper risk when there is one
-live version and no staged rollout. Nothing here uses one yet.
-
-**Device support is narrower.** WebXR `immersive-ar` means ARCore-class
-Android today. That is not a deployment question, but it is the first question
-every user's device answers.
-
-**Permissions have no install-time story.** A native app asks at a moment of
-the user's committed attention. A web app asks a person who arrived thirty
-seconds ago.
-
-## The honest summary
-
-The web release loop is dramatically faster and structurally less protected.
-It suits a project that iterates constantly, deploys small changes, keeps a
-gate it actually trusts, and treats "open the real app on a real phone" as a
-step rather than an afterthought.
-
-It suits less well a project that would rather batch changes into a release
-and rely on someone else's process to catch what its own does not.
+This release loop suits a project that iterates constantly, deploys small changes, trusts its checks, and opens the real app on a real phone as a fixed step. It suits a project less that would rather batch changes into a release and rely on someone else's review to catch what its own checks miss.

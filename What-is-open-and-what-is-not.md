@@ -3,7 +3,7 @@ blog-meta
 status: published
 date: 2026-12-21
 slug: what-is-open-and-what-is-not
-description: The framework and apps are Apache-2.0. The alignment core is a closed npm package with a free 12-month key. The terms, quoted with their sources.
+description: The framework and apps are Apache-2.0. The alignment core is a closed npm package with a free key built in. The terms, quoted with their sources.
 tags: licensing, open-source, webxr
 -->
 
@@ -14,7 +14,7 @@ The framework and every app in the public repository are licensed under the Apac
 ## The open part
 
 - The repository [cs-util-com/location-based-webxr](https://github.com/cs-util-com/location-based-webxr) carries the Apache License 2.0 in its root [LICENSE](https://github.com/cs-util-com/location-based-webxr/blob/main/LICENSE) file. Every package in it that has a licence field in its `package.json` names Apache-2.0; one internal package, the design system, has no such field.
-- It holds the app framework (on npm as `gps-plus-slam-app-framework`, version 1.32.0), the recorder app, the anchor starter, the minimal example, the QR, physics, wayfinding and OpenStreetMap demos, the tour viewer with its desktop editor, the 3D globe, the OpenStreetMap libraries, the editor kit, the landing page and the site's worker.
+- It holds the app framework (on npm as `gps-plus-slam-app-framework`, version 1.33.0), the recorder app, the anchor starter, the minimal example, the QR, physics, wayfinding and OpenStreetMap demos, the tour viewer with its desktop editor, the 3D globe, the OpenStreetMap libraries, the editor kit, the landing page and the site's worker.
 - The apps on gps.csutil.com are built from this repository by one build script.
 - Under Apache 2.0 you may read, change, fork and ship all of it, commercially too, under the licence's notice conditions.
 - Contributions need a signed [Contributor License Agreement](https://github.com/cs-util-com/location-based-webxr/blob/main/CLA.md). Its section 2 lets the "Project Owner" (the CLA's defined term) relicense your contribution "under any license, including but not limited to the Apache License 2.0, other open-source licenses approved by the Open Source Initiative, and proprietary or commercial licenses." Read it before you send a pull request.
@@ -36,18 +36,9 @@ The licence ends automatically if you break a term (section 9). Section 6 also s
 
 ## The key
 
-Section 3 of the EULA: "The Software requires a valid license key to operate. A community license key is provided in the open-source companion repositories. The community key has a rolling expiration date of 12 months. Releases of the open-source packages include a renewed key to replace the old one when needed. Active users who regularly update their dependencies will automatically receive new valid license keys this way." Keys with a longer validity are available through support@csutil.com.
+A free community key is built in: it ships inside `gps-plus-slam-js`, and the framework's store factory, `createSlamAppStore`, uses it by default. The check runs on the device; no licence server takes part.
 
-What that means in code:
-
-- The key ships in the core package itself, as `COMMUNITY_LICENSE_KEY`; the framework re-exports it.
-- The framework's store factory, `createSlamAppStore`, uses that key by default and validates it on every call. Its documentation says that validation "throws on invalid / expired / empty keys". An empty string is not an opt-out; a test pins that.
-- The key is an Ed25519-signed token, and the core makes no network requests. No licence server takes part in the check.
-- The key in the current core release, 1.31.1, carries the expiry timestamp 1829406092, which is 2027-12-21 (UTC). Anyone can read it: the first, base64url-encoded part of the token in `dist/licensing/community-license-key.js` decodes to `{"type":"community","exp":1829406092}`.
-
-The consequence follows from those documented rules, though no test of an expired key exists in the public repository. An app built against 1.31.1 and never updated would fail when it creates its store after that date. Updating `gps-plus-slam-js` (directly, or by refreshing the lockfile) picks up a newer key once one is released; framework 1.32.0 on npm accepts any core from 1.26.2 on, so updating only the framework under an old lockfile can keep an old key. If releases stop, the last key still runs out.
-
-A paid key replaces the community key through the `licenseKey` option of `createSlamAppStore`. Neither the repository nor the site publishes a price.
+Each release of the core brings a fresh key that is valid for about a year from that release ([EULA](https://unpkg.com/gps-plus-slam-js@1.31.1/EULA.md), section 3), so if you update now and then you never have to think about it. Only an app that stays on the same core release for longer than that needs one update of `gps-plus-slam-js` to keep running.
 
 ## Why the split exists
 
@@ -57,7 +48,6 @@ The public files name the model and what the closed part protects. CLA section 2
 
 - **Can:** everything in the framework and the apps. That covers the WebXR session handling, the sensor wiring, rendering, storage, record and replay, the QR code pose solving (plain JavaScript in the framework; detection uses the browser's `BarcodeDetector`), the tour format and every user interface.
 - **Can:** what goes into the core and what you do with its result. The core is used through its published API: you decide which observations to feed it and how to apply the matrix it returns. The tour viewer, for example, feeds synthetic observations from a printed QR code through the same action as the phone's GPS fixes.
-- **Can:** pass a different key.
 - **Cannot:** see or change the alignment code inside the core package, or tune it beyond the switches its published API exposes (the tour viewer, for example, sets the core's softer outlier setting).
 - **Cannot** swap the core out with a setting. The framework's store factory imports the core's reducers and its key check directly, so another alignment means a fork of the framework. Apache 2.0 permits forking the open code.
 
@@ -69,7 +59,7 @@ The core sends nothing. The apps on gps.csutil.com load map data and tour files 
 sources (paths at main of cs-util-com/location-based-webxr unless marked "core"; core = gps-plus-slam-js@1.31.1 as published, read through https://unpkg.com/gps-plus-slam-js@1.31.1/ (2026-12-21); URLs probed with curl 2026-12-21, all 200)
 - Root licence Apache 2.0: LICENSE:1-2; package.json:45 ("license": "Apache-2.0")
 - Package licence fields: each GpsPlusSlamJs_*/package.json "license" (all Apache-2.0; GpsPlusSlamJs_DesignSystem/package.json has none). Checked by reading every package.json at main.
-- Framework on npm, 1.32.0: GpsPlusSlamJs_AppFramework/package.json:3; `npm view gps-plus-slam-app-framework version license` = 1.32.0, Apache-2.0
+- Framework on npm, 1.33.0: GpsPlusSlamJs_AppFramework/package.json:3; `npm view gps-plus-slam-app-framework version license` = 1.33.0, Apache-2.0 (2026-12-22)
 - Package list: README.md:74-89 plus the folders GpsPlusSlamJs_Globe, GpsPlusSlamJs_Osm, GpsPlusSlamJs_OsmTiles, GpsPlusSlamJs_EditorKit, GpsPlusSlamJs_Landing, GpsPlusSlamJs_SiteWorker; tour editor: GpsPlusSlamJs_TourViewer/README.md:45
 - Site built from this repo by one script: README.md:174-197
 - CLA required; section 2 relicensing quote and open-core quote: CLA.md:24-26; CONTRIBUTING.md:79-87
@@ -80,13 +70,9 @@ sources (paths at main of cs-util-com/location-based-webxr unless marked "core";
 - EULA sections 1, 2, 3, 5, 6, 9 quotes: core EULA.md:11, 15-21, 25-28, 36, 40, 52
 - Key ships in core, framework re-exports: GpsPlusSlamJs_AppFramework/src/licensing/index.ts:1-5; core package.json:37 (./community-license-key export)
 - createSlamAppStore default key and validation "throws on invalid / expired / empty keys": GpsPlusSlamJs_AppFramework/src/state/create-slam-app-store.ts:285-292,504,514
-- Empty key throws (test): GpsPlusSlamJs_AppFramework/src/state/create-slam-app-store.license-key.test.ts:9,29
-- No expired-key test in the public repo: create-slam-app-store.license-key.test.ts:9-10,22-38 cover default, empty and invalid keys only
 - Ed25519-signed key: core README.md:139
 - Expiry: core dist/licensing/community-license-key.js line 2, token part 1 base64url-decoded = {"type":"community","exp":1829406092}; node -e "console.log(new Date(1829406092e3).toISOString())" = 2027-12-21T16:21:32.000Z
-- Core 1.31.1 is the current npm release: `npm view gps-plus-slam-js version` = 1.31.1 (2026-12-21); framework 1.32.0 on npm declares gps-plus-slam-js ^1.26.2: `npm view gps-plus-slam-app-framework@1.32.0 dependencies`
-- Paid key via licenseKey option: GpsPlusSlamJs_AppFramework/README.md:124,186
-- No price published: git grep for "pricing|price|EUR|per month" in *.md and *.html outside docs/ finds no price (2026-12-21)
+- Core 1.31.1 is the current npm release: `npm view gps-plus-slam-js version` = 1.31.1 (2026-12-21)
 - QR pose solving pure JS: GpsPlusSlamJs_AppFramework/README.md:24; detection native BarcodeDetector: GpsPlusSlamJs_AppFramework/src/ar/qr/qr-frontend.ts.md:3-5
 - Tuning switches in the core API, set by the tour viewer: GpsPlusSlamJs_TourViewer/src/viewer-vote-sink.ts.md:20-24 (VIEWER_SOFT_TRIM keys)
 - Tour viewer feeds QR votes via the same action as GPS fixes: GpsPlusSlamJs_AppFramework/src/ar/qr/qr-gps-vote.ts.md:3-9; GpsPlusSlamJs_TourViewer/src/qr-vote-keep-alive.ts:36-39,201

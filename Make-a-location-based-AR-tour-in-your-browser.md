@@ -9,7 +9,7 @@ tags: ar, tours, museums, education
 
 # Make a location-based AR tour in your browser
 
-You can build an AR walking tour on a computer at [gps.csutil.com/tour/edit](https://gps.csutil.com/tour/edit), keep it as one file on a storage service you already use, and let visitors start it by scanning a printed QR code. There is no app to install and no account on the site. Visitors need an Android phone with Chrome and ARCore, Google's AR support for Android. iPhones cannot play the tour: Safari and the other mainstream iOS browsers do not offer the WebXR AR mode it needs.
+You can build an AR walking tour on a computer at [gps.csutil.com/tour/edit](https://gps.csutil.com/tour/edit), keep it as one file on a storage service you already use, and let visitors start it by scanning a printed QR code. There is no app to install. Visitors need an Android phone with Chrome and ARCore, Google's AR support for Android. iPhones cannot play the tour: Safari and the other mainstream iOS browsers do not offer the WebXR AR mode it needs.
 
 ## What a tour is
 
@@ -70,19 +70,19 @@ A phone that cannot run AR gets a "Copy link" button instead; a computer shows t
 
 ## Limits to plan around
 
-- **Phones:** Android only; plan another way for iPhone visitors to see the content.
-- **Accuracy:** GPS-only placement is weakest at first and improves as the visitor walks; a measured code gives a better start.
+- **Phones:** plan another way for iPhone visitors to see the content.
+- **Accuracy:** GPS-only placement is weakest at first and improves as the visitor walks ([why](https://gps.csutil.com/blog/why-outdoor-webxr-drifts/)).
 - **Connection:** the page needs one to open; the phone keeps up to five opened tours.
 - **Privacy:** the page sends no camera image and no GPS position. The service that hosts your file (and, for Google Drive, the site's file service) sees each visitor's IP address. When the page runs into an error, it sends a report to an error-tracking service (Sentry) with coordinates and quoted names removed first. The [legal page](https://gps.csutil.com/legal/) lists what such a report holds.
 
-The tour maker's code is open source under the Apache License 2.0, in the [project repository](https://github.com/cs-util-com/location-based-webxr) on GitHub. It runs on a closed-source alignment core with a free key; the post "What is open and what is not" explains the terms.
+The tour maker's code is open source under the Apache License 2.0, in the [project repository](https://github.com/cs-util-com/location-based-webxr) on GitHub. It runs on a closed-source alignment core; [What is open and what is not](https://gps.csutil.com/blog/what-is-open-and-what-is-not/) explains the terms.
 
 <!--
 sources (paths at main of cs-util-com/location-based-webxr, read 2026-12-21; URLs probed with curl 2026-12-21, all 200)
 - Editor at /tour/edit for a computer; 3D view on the globe; no 2D map; cannot-open page with Save: GpsPlusSlamJs_TourViewer/edit.html.md:5-9,20-24; GpsPlusSlamJs_TourViewer/README.md:45
 - Start card three choices incl. "The example tour - just look around": GpsPlusSlamJs_TourViewer/edit.html.md:127-144; GpsPlusSlamJs_TourViewer/README.md:47-51
 - Mapterhorn elevation and OpenStreetMap data in the 3D view: GpsPlusSlamJs_TourViewer/edit.html.md:62-65 (credits); GpsPlusSlamJs_Landing/legal/index.html:274-278
-- No app, no account: GpsPlusSlamJs_TourViewer/index.html:4916-4917 (creator), 8216-8218 (visitor); README.md:26
+- No app: README.md:30; the page's own words that no sign-up or account is needed: GpsPlusSlamJs_TourViewer/index.html:8228
 - Android + Chrome; iOS has no immersive-ar: GpsPlusSlamJs_TourViewer/README.md:13-14; GpsPlusSlamJs_RecorderApp/README.md:304-306
 - Tour is one zip; stations; content kinds short text/long text/picture/video/audio/model/character: GpsPlusSlamJs_AppFramework/src/ar/tour-kinds.ts:85-143; short text views pin, sign, edge hint, ground; labels: GpsPlusSlamJs_TourViewer/src/kinds/edit-kinds.ts:58-76
 - Characters with voice in stories: GpsPlusSlamJs_TourViewer/src/scene-view.ts.md (Invariants, "a character's caption with its voice"); Characters menu: GpsPlusSlamJs_TourViewer/edit.html.md:215-231
@@ -109,6 +109,6 @@ sources (paths at main of cs-util-com/location-based-webxr, read 2026-12-21; URL
 - Alignment improves with walking, weakest at start: GpsPlusSlamJs_AppFramework/README.md:58,64
 - Page needs a connection; up to five tours kept: GpsPlusSlamJs_Landing/legal/index.html:315-320; GpsPlusSlamJs_TourViewer/README.md:132-134
 - Privacy: host and, for Drive, the site's file service see the IP; Sentry error reports with coordinates and quoted text removed: GpsPlusSlamJs_Landing/legal/index.html:261-312
-- Apache 2.0: GpsPlusSlamJs_TourViewer/package.json (license Apache-2.0); LICENSE; closed core with key: README.md:97-106
+- Apache 2.0: GpsPlusSlamJs_TourViewer/package.json (license Apache-2.0); LICENSE; closed core: README.md:11
 - Links: https://gps.csutil.com/tour/edit, https://gps.csutil.com/tour/, https://gps.csutil.com/legal/, https://github.com/cs-util-com/location-based-webxr (all 200)
 -->

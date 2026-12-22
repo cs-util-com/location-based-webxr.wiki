@@ -3,123 +3,97 @@ blog-meta
 status: draft
 date: 2026-08-20
 slug: correcting-anchors-while-nobody-is-looking
-description: createGpsAnchor waits until content is out of view before repositioning it — and why it has no escape hatch for large corrections.
+description: createGpsAnchor waits until content is out of view before it moves it to a corrected position, and it makes no exception for large corrections.
 tags: ar, gps, ux, three.js
 -->
 
 # Correcting anchors while nobody is looking
 
-An estimator that improves has to express improvements somewhere. In AR, the
-place it usually expresses them is the one thing the user is staring at.
+Every refinement of the alignment between GPS and AR changes where
+world-anchored content should be. A small movement is far more noticeable on an
+object in the centre of the screen than on one behind the user's shoulder.
+`createGpsAnchor` therefore applies an object's correction when the object is
+out of view.
 
-`createGpsAnchor` exists to route that improvement somewhere less rude.
+## Where the anchor's coordinate comes from
 
-## The problem in one sentence
+You can give the anchor a coordinate and skip its start-up phase
+(`skipBootstrap`). Otherwise it takes a handful of samples (7 by default, one
+per second) and uses their **median, not their mean**.
 
-Every refinement of the GPS↔AR alignment moves world-anchored content
-slightly — and a small movement is far more noticeable when it happens to an
-object in the centre of the screen than when it happens to one behind the
-user's shoulder.
+- By default each sample is the object's own world pose, converted to GPS. The
+  anchor is pinned to the point where the object was placed, not to the phone,
+  and no raw GPS fix enters the samples.
+- If you supply a sampler that reads GPS directly, the median protects you.
+  Multipath produces outliers that are large and one-sided; a mean chases them,
+  a median mostly ignores them.
 
-## What the anchor does
+From then on the coordinate is the source of truth. The object's target
+position inside the AR world group (`arWorldGroup`, which also holds the camera)
+is derived from the coordinate and the current alignment, so a better alignment
+produces a better target without any patching.
 
-**It can bootstrap from a median rather than a mean.** Where the anchor's
-starting coordinate comes from live GPS, it is the median of a handful of
-samples rather than their average — multipath produces outliers that are large
-and one-sided, and a mean chases them while a median mostly ignores them.
+## When a correction is applied
 
-The default path does not need that protection: the anchor derives its
-coordinate from the object's own world pose, which has no multipath in it. The
-median matters when you supply a sampler that reads GPS directly, which is
-precisely the case where raw fixes are what you have.
+In the default mode, `snap-when-offscreen`, the anchor compares the object's
+position with its target:
 
-**It keeps the object positioned from its GPS target.** The object's job is
-to sit at its coordinate, converted through the current alignment, inside the
-AR world group. It is not given a fixed local position that then has to be
-patched — the position is derived, so a better alignment produces a better
-position for free.
+- **Closer than a distance-scaled threshold:** no correction. The threshold is
+  about 2 m and grows with the distance from the camera, for example to 4 m for
+  an object 10 m away.
+- **Further off, object out of view:** applied at once, in one step. The user
+  looks away, looks back, and it is right. "Out of view" means that no part of
+  the object is visible where it is, and none would be visible where it is
+  going.
+- **Further off, object in view:** held back, whatever the size.
 
-**It defers small corrections until the object is off-screen.** This is the
-part with taste in it. If the alignment shifts a little while the user is
-looking straight at the marker, applying it now yields a visible twitch on the
-object under maximum scrutiny. Holding the correction until the object leaves
-the frustum, then applying it, means the user never sees a correction at all —
-they look away, they look back, it is right.
+Three events are exceptions, because they apply a correction in view:
 
-**It does NOT make an exception for large corrections — and that is the part
-worth understanding.** An earlier version did: a big enough alignment delta
-overrode the off-screen gate and snapped the object under the user's gaze. That
-bypass was removed in June 2026, and the reasoning is a good illustration of
-how the layers fit together.
+- **The first placement of an anchor created with `skipBootstrap`.** It starts
+  at the AR origin, which is effectively inside the user, and would stay there
+  until they looked away. The exemption is used up by the first placement and
+  never comes back. Anchors that go through the start-up phase are already
+  placed at their starting pose and need no exemption.
+- **A code lock:** the framework has recognised a printed QR code at a known
+  position and cast its votes into the alignment.
+- **A tracking reset:** the phone's tracking jumped to a new local frame. For a
+  short time after it, corrections above the threshold are applied in view. This
+  works only if `enableArWorldGroupAlignment` ran before the anchor was created.
 
-Smoothing does not live in the anchor. It lives once, in the interpolated
-alignment matrix on the AR world group — so when the alignment changes a lot,
-the *entire view* eases into it together, camera and all anchored content at
-once. The large jump is therefore already being handled, smoothly, at a layer
-above. A per-anchor on-screen snap did not rescue the object from staleness; it
-manufactured a visible hard jump that the group lerp would otherwise have
-absorbed.
+If you would rather be right than smooth, set the mode `snap-every-tick`. It
+applies every correction above the threshold at once, in view or not.
 
-So the policy is simpler than the one you would design from first principles:
+## Why a large correction gets no exception
 
-- **Below a distance-scaled threshold** (about 2 m, growing with how far the
-  object is from the camera) → no correction at all. Nothing to hide.
-- **Above it, object off-screen** → committed instantly, invisibly.
-- **Above it, object on-screen** → suppressed, whatever the size.
+The obvious worry is that holding a correction back leaves the object in a
+stale place while the user stares at it, so a large correction should override
+the wait. It should not.
 
-The single exception is the one-time initial placement of an anchor created
-with bootstrapping skipped: it must escape the AR origin even while the user is
-watching, or it would sit "inside" them. That exemption is consumed by the
-first commit and never re-armed.
+A new alignment moves the camera and all content in `arWorldGroup` together, so
+nothing in the group moves on screen. The anchor is then off its coordinate by
+as much as the alignment changed at that spot. Closing that gap in view would
+move this one object against everything around it: a visible jump in the one
+place the user is looking.
 
-If you would rather be right than smooth, there is a mode for it —
-`snap-every-tick` — and choosing it is a deliberate act rather than a
-threshold you have to guess.
+The price is that an object the user keeps looking at stays off its coordinate,
+by the whole correction, until they look away.
 
 ## Why "off-screen" and not "faded"
 
-Alternatives exist. You could cross-fade the object between positions, or move
-it slowly enough to sit under the motion-detection threshold.
+You could cross-fade the object between positions, or move it slowly enough to
+stay under the motion-detection threshold. Both work against human vision, which
+is extremely good at detecting motion and change, especially in peripheral
+vision and for things that should be part of the world. A correction that is not
+rendered at all is better than one rendered subtly.
 
-Both fight human vision, which is extremely good at detecting motion and
-change, especially in peripheral vision and especially for things that should
-be part of the world. Not rendering a correction at all is better than
-rendering it subtly.
+This is an argument against **per-object** easing, where each object drifts on
+its own schedule and the eye reads the scene as unstable. It is not an argument
+against smoothing the alignment of the whole AR world, where everything shifts
+as one rigid piece. The framework does not smooth that either, but an app can
+add it above this layer, and the recorder app does so for its live AR view.
 
-The distinction to hold onto: this is an argument against **per-object**
-easing, not against smoothing in general. The framework does interpolate — once,
-on the alignment matrix for the whole AR world — so everything shifts together
-and the relationship between objects never changes. What that buys is a scene
-that eases as a rigid whole rather than a collection of things each drifting on
-its own schedule, which is the version the eye reads as unstable.
+## Which objects should be anchors
 
-## Choosing this or not choosing it
-
-Not every object should be a GPS anchor. The framework distinguishes
-deliberately:
-
-- **Session-local objects** live in the AR scene and stay at the same 3D
-  position for the session, untouched by alignment updates. Perfect for
-  content the user creates live — a 3D trail of the path they walked, a
-  temporary marker, something they positioned by hand. These are *supposed*
-  to be where the user put them, not where GPS thinks they should be.
-- **GPS anchors** are for content that must survive a reload, be shared with
-  another device, or be replayed later. The coordinate is the source of truth
-  and the local position is derived from it.
-
-The mistake is to make everything an anchor. A hand-placed decoration that
-gets nudged by an alignment correction has been *corrected away from where the
-user deliberately put it* — technically more accurate, experientially wrong.
-
-## Two lessons
-
-The interesting design question in interactive systems is rarely "how do we
-compute the correct value". It is "when is the user allowed to see us change
-our mind".
-
-The second took this project a revision to learn:
-before adding an escape hatch for the big cases, check whether a layer above
-you is already handling them. The large-jump bypass was a reasonable-sounding
-rule that turned out to be actively harmful once smoothing moved to the shared
-alignment matrix — it re-introduced, per object, exactly the discontinuity the
-shared lerp existed to remove.
+Not every object: a decoration the user placed by hand should stay where they
+put it. [Session-local or GPS-anchored?](https://github.com/cs-util-com/location-based-webxr/wiki/Session-local-or-GPS-anchored)
+helps you decide per object.

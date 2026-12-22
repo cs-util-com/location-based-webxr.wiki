@@ -29,11 +29,9 @@ How fast does it improve? The framework README deliberately quotes no single con
 
 ## How a correction reaches the screen
 
-Since framework 1.32.0 (2026-11-24) the alignment is applied in one place: the matrix of `arWorldGroup`, the group that holds the camera and the AR content. Every alignment change, large or small, is copied into that matrix in the frame it arrives. The framework does not ease it, so the whole view moves at once and no object slides against the others while you look at it. An app that wants smoothing adds it itself; the recorder app does this for its live AR view.
+Since framework 1.32.0 (2026-11-24) the alignment is applied in one place: the matrix of `arWorldGroup`, the group that holds the camera and the AR content. Every alignment change, large or small, is copied into that matrix in the frame it arrives. The framework does not ease it, so the camera and everything in the group move together, and nothing in the group slides against the rest while you look at it. An app that wants smoothing adds it itself; the recorder app does this for its live AR view.
 
-Single objects get one more rule. An object placed with `createGpsAnchor` holds its pose while any part of it is on screen and takes its own remaining correction once it is out of view, however large that correction is. A code lock and a tracking reset are the exceptions: there it corrects at once. Objects the user creates during a session (a drawn path, a dropped marker) can live in the local frame and ignore GPS entirely.
-
-So when the estimate improves, the user can see the whole world shift at once, but not one label sliding away from the others while it is in view.
+Single objects get one more rule. An object placed with `createGpsAnchor` holds its pose while any part of it is on screen and takes its own remaining correction once it is out of view, however large that correction is. The exceptions, where it corrects at once, are a code lock, a tracking reset and the first placement of an anchor created with `skipBootstrap`.
 
 ## What a printed code adds
 
@@ -47,11 +45,11 @@ The tour viewer casts 16 votes per lock. In the simulation that number was chose
 
 - Content that must sit on one spot from the moment the code is read wants a printed code at a known position.
 - Content that must be roughly in a place and stable once you are there (a waypoint arrow, a label on a statue) fits GPS alignment, as long as the user walks for a minute or two first.
-- Content the user creates during the session can stay in the local frame and never needs GPS.
+- Content the user creates during the session (a drawn path, a dropped marker) can stay in the local frame and never needs GPS.
 
 ## Try it
 
-The [anchor demo](https://gps.csutil.com/starter/) runs on an Android phone with Chrome and ARCore: place an object outside and walk around it. The [tour maker](https://gps.csutil.com/tour/) shows the code-first flow. The framework and both apps are [on GitHub](https://github.com/cs-util-com/location-based-webxr) under the Apache License 2.0; the alignment core is a closed-source npm package with a free key.
+The [anchor demo](https://gps.csutil.com/starter/) runs on an Android phone with Chrome and ARCore: place an object outside and walk around it. The [tour maker](https://gps.csutil.com/tour/) shows the code-first flow; [Make a location-based AR tour in your browser](https://gps.csutil.com/blog/make-a-location-based-ar-tour-in-your-browser/) explains how to build such a tour. The framework and both apps are [on GitHub](https://github.com/cs-util-com/location-based-webxr) under the Apache License 2.0; the alignment core is a closed-source npm package ([What is open and what is not](https://gps.csutil.com/blog/what-is-open-and-what-is-not/)).
 
 <!--
 sources (all paths at main of cs-util-com/location-based-webxr, read 2026-12-21; URLs probed with curl, 200)
@@ -64,11 +62,11 @@ sources (all paths at main of cs-util-com/location-based-webxr, read 2026-12-21;
 - Heading from motion after a few metres: GpsPlusSlamJs_AppFramework/README.md:68
 - Standing still = receiver noise, not geometry: README.md:52; first moments weakest: GpsPlusSlamJs_AppFramework/README.md:58
 - No single convergence time; 51 recordings, median ~2 min to within 1 m of own final answer, ~7 m at ~20 s, different quantities: GpsPlusSlamJs_AppFramework/README.md:58,65; README.md:52
-- "sub-meter, not centimeter": GpsPlusSlamJs_AppFramework/README.md:58; README.md:52
+- No claim of sub-meter accuracy against the real world ("Global placement is as accurate as GPS; local placement can reach sub-meter consistency after some walking"): GpsPlusSlamJs_AppFramework/README.md:60; README.md:56
 - arWorldGroup carries the camera: GpsPlusSlamJs_AppFramework/README.md:245
 - 1.32.0 2026-11-24, alignment copied into arWorldGroup.matrix in the frame it arrives, no easing, smoothing belongs to the app: GpsPlusSlamJs_AppFramework/CHANGELOG.md:442-453; GpsPlusSlamJs_AppFramework/README.md:263 (end of item 3)
 - Recorder adds its own smoothing for live AR: GpsPlusSlamJs_AppFramework/CHANGELOG.md:459-461; GpsPlusSlamJs_RecorderApp/src/ar/wire-ar-scene.ts:38,121
-- createGpsAnchor defers on-screen correction regardless of size; corrects at once at code lock and tracking frame switch: GpsPlusSlamJs_AppFramework/README.md:70,263; GpsPlusSlamJs_MinimalExample/README.md:34-41
+- createGpsAnchor defers on-screen correction regardless of size; corrects at once at code lock, tracking frame switch and the first placement of a skipBootstrap anchor: GpsPlusSlamJs_AppFramework/README.md:72,265; GpsPlusSlamJs_MinimalExample/README.md:34-41
 - Session-local content in arWorldGroup: GpsPlusSlamJs_AppFramework/README.md:69,262
 - QR detection with native BarcodeDetector: GpsPlusSlamJs_AppFramework/src/ar/qr/qr-frontend.ts.md:3-5; pure-JS pose solving: GpsPlusSlamJs_AppFramework/README.md:24 (pure-JS planar PnP)
 - Tour viewer soft trimming (down-weights, drops no pair), wrong code pulls for minutes, 14.16 m off 300 s after keep-alive at a 15 m offset: GpsPlusSlamJs_TourViewer/src/qr-vote-keep-alive.ts.md:101-111; GpsPlusSlamJs_TourViewer/src/viewer-vote-sink.ts.md:14-24
@@ -78,6 +76,6 @@ sources (all paths at main of cs-util-com/location-based-webxr, read 2026-12-21;
 - Keep-alive: re-votes after every device fix, 120 s hold, 120 s linear fade: GpsPlusSlamJs_TourViewer/src/qr-vote-keep-alive.ts.md:5-9,17-20; GpsPlusSlamJs_TourViewer/src/qr-viewer-mode.ts:120,127,260-263
 - 16 votes per lock; simulation with exact odometry, no GPS noise, 30 m ring, soft trim; 0.27-0.28 m at 900 s vs 0.31-0.37 m for 8; reversers: GpsPlusSlamJs_TourViewer/src/qr-viewer-mode.ts:100-112
 - Design guidance (marker for instant precision, GPS for roughly-placed stable content, local frame for user content): README.md:54; GpsPlusSlamJs_AppFramework/README.md:60,69
-- Apache-2.0 repo, closed core, free key: LICENSE; README.md:97-106
+- Apache-2.0 repo, closed core: LICENSE; README.md:11
 - Links: https://gps.csutil.com/starter/ (200), https://gps.csutil.com/tour/ (200), https://github.com/cs-util-com/location-based-webxr (200)
 -->

@@ -3,100 +3,34 @@ blog-meta
 status: draft
 date: 2026-08-20
 slug: what-you-give-up-by-not-using-a-vps
-description: Cloud visual positioning is more accurate than we are. It also requires that someone has already scanned the place your user is standing.
+description: Cloud visual positioning is more accurate than fusing GPS with AR tracking. It also requires that someone has already scanned the place your user is standing in.
 tags: vps, ar, gps, webxr
 -->
 
 # What you give up by not using a VPS
 
-A visual positioning service localises a phone by matching what its camera
-sees against a pre-built 3D map of a place. Where one exists and is current,
-it is excellent — far more precise than GNSS, near-instant, and unbothered by
-the multipath that ruins satellite positioning between tall buildings.
+You give up accuracy, instant convergence and a precise way to recover from drift. In exchange, positioning works in places nobody has scanned, without a network connection and without a provider.
 
-This project does not use one. That is a trade, not an oversight, and the
-trade is worth stating from the losing side first.
+A visual positioning service (VPS) localises a phone by matching what its camera sees against a pre-built 3D map of the place. Where such a map exists and is current, a VPS is far more precise than satellite positioning, answers almost instantly, and is not affected by the signal reflections that ruin GPS between tall buildings. This project does not use one: it fuses GPS with the phone's own AR tracking, on the device.
 
-## What you actually give up
+## What you give up
 
-**Accuracy.** A good VPS fix is decimetre-class or better; GPS↔AR fusion is
-sub-metre. That is a real gap, and it is the difference between content that
-can align to a doorframe and content that can align to a building. If you need
-the former, no amount of sensor fusion gets you there, and you should use a
-VPS.
-
-**Instant convergence.** A VPS localises from a single good camera frame. A
-fusion approach needs the user to move before the estimate tightens, so the
-first moments of a session are its weakest — which is exactly when a sceptical
-user is judging you.
-
-**Recovery after failure.** If a VPS-localised session drifts, another
-lookup re-anchors it against ground truth. Fusion has no external truth to
-re-anchor against — it has more GPS, which is the noisy thing it was already
-compensating for.
-
-Those are real. Anyone telling you the device-only approach dominates is
-selling something.
+- **Accuracy.** A good VPS fix is accurate to decimetres or better. Without one, global placement is as accurate as GPS, and only local placement (an object staying on its spot while you walk around it) can reach sub-metre consistency, after some walking. That is the difference between content that aligns to a doorframe and content that aligns to a building. If you need the doorframe, no amount of GPS fusion gets you there, and you should use a VPS.
+- **Instant convergence.** A VPS localises from a single good camera frame. The fusion needs the user to move before its estimate tightens ([why](https://gps.csutil.com/blog/why-outdoor-webxr-drifts/)), so it is weakest in the first moments of a session, which is when a sceptical user is judging you.
+- **Recovery after failure.** If a session with a VPS drifts, another lookup re-anchors it against the map. The fusion has only more GPS to correct itself with, the same noisy signal it was already compensating for.
 
 ## What you get in exchange
 
-**Coverage that is not somebody else's product decision.** A VPS works where
-the provider has mapped. Those footprints are large and growing — the major one
-tracks street-level imagery across many countries — but they are still a map
-someone else chose to make, and they thin out fast away from roads. Woods, farmland, mountain paths, a festival site
-in a field, a private industrial yard, the back half of a large park — these
-are unmapped, and they are precisely where "location-based experience" is
-often most interesting. Device-only localisation works identically in all of
-them, because the only infrastructure it needs is the sky.
-
-**No network dependency.** VPS localisation is a round trip: upload imagery,
-wait, receive a pose. Rural connectivity is exactly correlated with the places
-a VPS has not mapped, so the failure modes stack. GPS and AR odometry are both
-on-device, and the whole alignment computation is local: no positioning service,
-no round trip, nothing to be offline *from*. (The page itself is a different
-matter — these apps are not currently offline-capable in the
-service-worker sense, so "loaded once, then no network" is a property of the
-positioning, not yet of the app.)
-
-**No per-place preparation.** A VPS map is an asset someone must create and
-maintain. If the place changes — scaffolding, seasonal foliage, a repaint —
-the map degrades and someone must re-scan. A device-only approach has nothing
-to go stale.
-
-**No third-party in the privacy story.** VPS localisation means sending camera
-imagery of wherever your user is standing to a provider. For consumer apps
-that is a disclosure problem; for industrial or government sites it is often a
-hard blocker. Nothing leaves the phone here.
-
-**No commercial dependency.** Coverage, pricing and API terms are the
-provider's to change.
+- **Coverage that does not depend on a provider's map.** A VPS works where the provider has mapped. Those areas are large and growing (the major one tracks street-level imagery across many countries), but they thin out fast away from roads. Woods, farmland, mountain paths, a festival site in a field, a private industrial yard or the back half of a large park are unmapped, and they are often where a location-based experience is most interesting. Fusion on the device works the same way in all of them, because the only infrastructure it needs is a GPS signal.
+- **No network connection for positioning.** A VPS lookup is a round trip: upload imagery, wait, receive a pose. Places without a VPS map often have poor reception too, so the two failures come together. GPS, AR tracking and the alignment all run on the phone. The page itself still has to load over the network ([Shipping AR as static files](https://github.com/cs-util-com/location-based-webxr/wiki/Shipping-AR-as-static-files)).
+- **No preparation per place.** Someone must create and maintain a VPS map. If the place changes (scaffolding, seasonal foliage, a repaint), the map degrades and someone must scan again. The fusion has no map that can go stale.
+- **No camera images sent to a provider.** A VPS lookup sends camera imagery of wherever your user is standing to a third party. For consumer apps that has to be disclosed; for industrial or government sites it is often a hard blocker. Here, the alignment sends nothing off the phone. The app around it can still make requests: [What is open and what is not](https://gps.csutil.com/blog/what-is-open-and-what-is-not/) says what the deployed apps send.
+- **No positioning provider to depend on.** There is no cost per lookup, and no provider that can change coverage, prices or API terms, or end the service.
 
 ## How to decide
 
-The question is not which approach is better. It is which failure you can
-afford:
+Ask which failure you can afford.
 
-- **Content must align to a specific physical object, in a mapped city
-  centre, with connectivity?** Use a VPS. This is what it is for.
-- **Content must be roughly in the right place and visibly stable there,
-  possibly somewhere nobody has mapped, possibly offline?** Device-only fusion
-  covers it, and covers it everywhere.
-- **You need first-frame precision but your site is unmapped?** There is a
-  third option that is easy to overlook: put a printed marker at a surveyed
-  spot. A QR code whose real-world pose you know can seed the alignment
-  immediately, and ordinary GPS keeps refining it as the user walks away from
-  the marker. That trades the coverage dependency for the cost of physically
-  placing and surveying something. One caveat before you plan around it: here
-  the marker-seeding components are implemented and tested, but no shipping app
-  wires them together yet.
-
-## The honest summary
-
-Device-only fusion is the approach that works *everywhere*, at a precision
-that is good but not exceptional. VPS is the approach that works
-*exceptionally*, in the places someone has decided to map. Marker seeding is
-the escape hatch when you need the second thing in a place that only supports
-the first.
-
-Most projects that think they need a VPS need sub-metre placement plus visible
-stability, which is a different requirement wearing the same coat.
+- **Content must align to a specific physical object, in a mapped city centre, with a connection:** use a VPS. This is what it is for.
+- **Content must be roughly in the right place and visibly stable there, possibly somewhere unmapped or without a connection:** fusion on the device covers it. Many projects that seem to need a VPS need only this.
+- **Content must be right before the user has walked, but the site is unmapped:** hang a printed QR code at a position you have measured. Reading it corrects the alignment, and ordinary GPS gradually takes over again afterwards. You trade the dependency on a map for the work of placing and measuring the code. The tour viewer on gps.csutil.com works this way: [Why outdoor WebXR drifts](https://gps.csutil.com/blog/why-outdoor-webxr-drifts/) describes how the code acts there, and [A QR code as a survey point](https://github.com/cs-util-com/location-based-webxr/wiki/A-QR-code-as-a-survey-point) what your own app needs for it.

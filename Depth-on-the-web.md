@@ -3,97 +3,46 @@ blog-meta
 status: draft
 date: 2026-08-20
 slug: depth-on-the-web
-description: WebXR gives you a per-frame depth buffer on supported devices. What that is genuinely good for, and where it will disappoint you.
+description: WebXR gives you a per-frame depth buffer on supported devices. What it is good for, and where it will disappoint you.
 tags: webxr, depth, mobile, computer-vision
 -->
 
 # Depth on the web
 
-The WebXR depth-sensing API hands your page, per frame, an estimate of how far
-away the world is at each point. This is more capability than the web usually
-gets, and it comes with a shape that is easy to misjudge in both directions.
+The WebXR depth-sensing API hands your page, per frame, an estimate of how far away the world is at each point. It can improve many features. It is too uneven, across devices, light and surfaces, to be what a feature depends on.
 
 ## What you get
 
-A depth buffer aligned with the camera view, and the information needed to
-turn a sample into a 3D point: intrinsics and the camera pose. From there:
+You get a depth buffer aligned with the camera view, and what you need to turn a sample into a 3D point: intrinsics and the camera pose. From there you can:
 
-- **Unproject one sample** to a point in world space.
-- **Sample on a grid** rather than per pixel, since you rarely need full
-  resolution and full resolution is expensive.
-- **Accumulate across frames** into a persistent model — the occupancy grid —
-  because a single frame only describes what is visible from one place.
+- **Unproject one sample** to a point in world space (`unprojectDepthPoint`, `createDepthUnprojector`).
+- **Sample on a grid** rather than per pixel (`DepthSampler`, `createDepthGridLookup`), since you rarely need full resolution and it is expensive on a phone.
+- **Accumulate across frames** into a persistent model, the occupancy grid (`OccupancyGrid`), because a single frame describes only what is visible from one place.
 
-The framework wraps these as `DepthSampler`, `unprojectDepthPoint`,
-`createDepthUnprojector`, `createDepthGridLookup` and `OccupancyGrid`, which
-mostly saves you from re-deriving the same projection maths and from
-re-learning that per-pixel work is a bad idea on a phone.
+These framework helpers save you from deriving the same projection maths again.
 
-## What it is genuinely good for
+## What it is good for
 
-**Measuring physical objects.** A printed marker's real edge length can be
-measured from the depth at its corners instead of configured by a human — which
-removes an entire family of silent, hard-to-diagnose errors.
-
-**Occlusion.** Knowing that a real object is in front of a virtual one is what
-makes the composite look like a scene rather than a sticker.
-
-**Collision geometry.** Accumulated depth becomes a voxel model and then a
-mesh, which is what lets virtual objects interact with real surfaces.
-
-**Plausibility checks.** Depth is an *independent* sensing path from the colour
-image, so it can contradict a conclusion drawn from the image — a solved marker
-pose floating a metre off the wall, for instance. Independent contradiction is
-the most valuable thing a second sensor provides, and it is the use most often
-overlooked.
+- **Measuring physical objects.** The real edge length of a printed marker [can be measured from depth](https://github.com/cs-util-com/location-based-webxr/wiki/Measuring-a-QR-codes-real-size-from-the-depth-map) instead of being configured by a human, which avoids errors that are silent and hard to diagnose.
+- **Occlusion.** Knowing that a real object is in front of a virtual one is what makes the composite look like a scene rather than a sticker.
+- **Collision geometry.** Accumulated depth becomes a voxel model and then a mesh, which lets [virtual objects interact with real surfaces](https://github.com/cs-util-com/location-based-webxr/wiki/Physics-against-the-real-world).
+- **Plausibility checks.** Depth can contradict a conclusion drawn from the colour image, for example a solved marker pose that floats a metre off the wall. This is the most valuable use of a second sensor and the one most often overlooked; [Poses that contradict the world](https://github.com/cs-util-com/location-based-webxr/wiki/Poses-that-contradict-the-world) describes it.
 
 ## Where it disappoints
 
-**Resolution is low.** Far lower than the colour camera, and often
-interpolated. Fine structure — railings, wires, thin table legs — is not
-reliably there.
+- **Resolution is low.** It is far lower than the colour camera's, and often interpolated. Fine structure such as railings, wires and thin table legs is not reliably there.
+- **Edges are the worst case.** At a depth discontinuity a sample may belong to either side, exactly where you most want accuracy. Sample slightly inside a boundary rather than on it.
+- **Range is limited, and error grows with distance.** Depth is a near-field measurement: useful at room scale, not across a plaza. An outdoor scene mostly is not near-field, so outdoors this matters even more than the light.
+- **Sunlight hurts.** Depending on the sensing technology, bright outdoor light degrades depth substantially.
+- **Reflective and transparent surfaces give wrong values.** On glass, water and polished floors the depth is not noisy but wrong: it reports whatever is reflected.
+- **Support varies.** Not every device or session exposes depth.
 
-**Edges are the worst case.** At a depth discontinuity a sample may belong to
-either side. This is exactly where you most want accuracy, and where you get
-least. Sampling slightly inside a boundary rather than on it is a habit worth
-forming.
+## The design consequence: an enhancement with a defined fallback
 
-**Range is limited, and error grows with distance.** Depth is useful in
-room-scale and near-field terms. Across a plaza it is not.
+A feature that requires depth excludes devices without it, breaks in sunlight and fails on glass. A feature that uses depth when it is there is better where depth is good and ordinary where it is not. So define what each depth feature does when depth is missing, and know which of your features would vanish without it.
 
-**Sunlight hurts.** Depending on the sensing technology, bright outdoor light
-degrades depth substantially. For a project mostly concerned with outdoor AR,
-this is the significant limitation, and it is why depth-dependent features here
-are treated as enhancements rather than foundations.
+In this project, which is mostly about outdoor AR:
 
-**Reflective and transparent surfaces are nonsense.** Glass, water, polished
-floors. Not noisy — actively wrong, reporting whatever is reflected.
-
-**Support varies.** Not every device or session exposes depth, so every
-feature built on it needs a defined behaviour when it is absent.
-
-## The design consequence
-
-Depth belongs in the "makes it better" tier, not the "makes it work" tier.
-
-Concretely, in this project: marker size *can* be measured from depth, and
-falls back to a configured value when depth is unavailable. Marker poses *can*
-be checked against reconstructed geometry, and are reported as unverified
-rather than rejected when there is nothing to check against. The physics demo,
-which genuinely requires depth, is a demo — and it is honest about working
-better indoors.
-
-That tiering is the whole discipline. A feature that hard-requires depth
-excludes devices without it, breaks in sunlight and fails on glass. A feature
-that opportunistically uses depth is better where depth is good and merely
-ordinary where it is not.
-
-## The larger point about web capabilities
-
-There is a temptation, when a platform finally exposes something powerful, to
-build on it as though it were load-bearing. Depth on the web is powerful and
-it is not uniform — across devices, across lighting, across surfaces.
-
-The durable pattern is to treat a new capability as an **enhancement with a
-defined fallback**, and to know precisely which of your features would vanish
-if it were withdrawn tomorrow.
+- **Marker size** can be measured from depth when none is stated. Without depth, a size has to be given or estimated from several views.
+- **Marker poses** can be checked against reconstructed geometry, and count as unverified, not as rejected, when there is nothing to check against.
+- **The physics demo** does require depth. It is a demo, and it works best indoors.
