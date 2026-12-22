@@ -52,12 +52,12 @@ estimate, so the compass stays useful as an initial guess.
 
 ## The practical arrangement
 
-- **Seed from device orientation.** At session start the compass is all you
-  have. Use it, and treat the result as provisional.
-- **Refine from motion.** Within a few metres of walking, comparing odometry
-  with GPS constrains the heading far more tightly than the magnetometer can.
-- **Then stop using the compass; do not average the two.** A bad compass reading
-  averaged with a good estimate produces a slightly bad estimate.
+- **Take the compass as a first guess.** At session start it is all you have.
+  Treat the result as provisional.
+- **Let the walk decide.** After some walking, comparing odometry with GPS says
+  more about the heading than the magnetometer can.
+- **Do not let a bad compass spoil a good estimate.** Once the walk has settled
+  the heading, a compass that disagrees is more likely wrong than right.
 - **Correct heading with more care than position.** A rotating world is more
   disturbing to look at than a translating one. The framework applies every
   alignment change, a rotation included, in the frame it arrives, and

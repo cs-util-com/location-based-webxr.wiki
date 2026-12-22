@@ -19,9 +19,9 @@ A QR code on a sign can do two jobs in a location-based web experience: it opens
 
 ## A seed for GPS, not a replacement
 
-Treating the code as ground truth and ignoring GPS fails, because the user walks away and the code is out of view almost immediately. The framework feeds the code into the **same** fusion pipeline as GPS instead. `buildQrGpsVotes` turns a solved pose and the code's known geo-pose into synthetic GPS observations, called votes. The alignment code needs no special case for them.
+Treating the code as ground truth and ignoring GPS fails, because the user walks away and the code is out of view almost immediately. The framework feeds the code into the **same** fusion pipeline as GPS instead. `buildQrGpsVotes` turns a solved pose and the code's known geo-pose into synthetic GPS observations, called votes. They enter the same way as GPS fixes do.
 
-- **Weight:** each vote weighs about as much as one GPS fix. The pull of a code comes from the number, the spread and the recency of its votes.
+- **Weight:** each vote weighs about as much as one GPS fix. A code adds evidence; it does not switch GPS off.
 - **At the start:** the votes give the alignment between GPS and AR its evidence before the user has walked.
 - **While walking away:** ordinary GPS observations keep arriving and keep refining the fit, so the alignment follows the user far past the code.
 - **Afterwards:** the code does not have to be seen again, but its effect does not last by itself. The tour viewer keeps voting for it on every GPS fix, at full strength for two minutes after the last lock, then fading to zero over two more.

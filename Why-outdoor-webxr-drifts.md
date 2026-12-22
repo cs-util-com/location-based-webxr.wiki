@@ -35,11 +35,11 @@ Single objects get one more rule. An object placed with `createGpsAnchor` holds 
 
 ## What a printed code adds
 
-GPS alignment is weakest at the start, and a printed QR code at a known position fills that gap. The framework detects the code with the browser's built-in `BarcodeDetector`, solves its pose in plain JavaScript and turns that pose into synthetic GPS observations. These votes enter through the same action as the phone's own fixes, and each weighs about as much as one fix, so the code does not rigidly re-anchor the scene. Under the core's default setting a bad detection can still be rejected as an outlier. The tour viewer uses a softer setting that down-weights votes instead of discarding them, so a code saved at the wrong spot pulls the placement toward it for several minutes. In a test with a code saved 15 m off, the placement was still about 14 m from the GPS answer 300 s after the code's votes had ended.
+GPS alignment is weakest at the start, and a printed QR code at a known position fills that gap. The framework detects the code with the browser's built-in `BarcodeDetector`, solves its pose in plain JavaScript and turns that pose into synthetic GPS observations. These votes enter through the same action as the phone's own fixes, and each weighs about as much as one fix, so the code does not rigidly re-anchor the scene. A code does not overrule GPS for good, but in the tour viewer a code saved at the wrong spot pulls the placement toward it for several minutes. In a test with a code saved 15 m off, the placement had still not recovered five minutes after the code's last vote. So take care over the position when you hang one.
 
 The tour viewer at gps.csutil.com uses this today. A visitor scans the hung code, which opens the tour's start page, and taps "Start the tour". In AR the page places nothing until the phone has recognised the code and its votes have corrected the placement. After 10 s without a lock the page offers "Continue with GPS only (less accurate)". After the last lock the code keeps voting on every device GPS fix: at full strength for two minutes, then fading linearly to zero over two more, so the hold passes back to GPS gradually. A tour whose file carries no measured code is placed by GPS at once, and the page says so.
 
-The tour viewer casts 16 votes per lock. In the simulation that number was chosen on (exact odometry, no GPS noise, votes on a 30 m ring, the soft setting above), 16 left the code 0.27 to 0.28 m off at the end of a 15-minute walk, while 8 votes left it 0.31 to 0.37 m off after eight minutes. The source comment names what would reverse the choice: the solver's cost per fix on a phone (not measured), a session with several codes, or walks beyond about 16 to 17 minutes (extrapolated).
+The tour viewer casts 16 votes per lock. That number is a trade: with fewer votes GPS pulls the content off the code sooner, with more votes a bad detection is harder to outvote and every GPS fix costs more computing. It was chosen in a simulation. Its cost on a phone has not been measured, and a tour with several codes may want another number.
 
 ## What this means for a design
 
@@ -69,12 +69,12 @@ sources (all paths at main of cs-util-com/location-based-webxr, read 2026-12-21;
 - createGpsAnchor defers on-screen correction regardless of size; corrects at once at code lock, tracking frame switch and the first placement of a skipBootstrap anchor: GpsPlusSlamJs_AppFramework/README.md:72,265; GpsPlusSlamJs_MinimalExample/README.md:34-41
 - Session-local content in arWorldGroup: GpsPlusSlamJs_AppFramework/README.md:69,262
 - QR detection with native BarcodeDetector: GpsPlusSlamJs_AppFramework/src/ar/qr/qr-frontend.ts.md:3-5; pure-JS pose solving: GpsPlusSlamJs_AppFramework/README.md:24 (pure-JS planar PnP)
-- Tour viewer soft trimming (down-weights, drops no pair), wrong code pulls for minutes, 14.16 m off 300 s after keep-alive at a 15 m offset: GpsPlusSlamJs_TourViewer/src/qr-vote-keep-alive.ts.md:101-111; GpsPlusSlamJs_TourViewer/src/viewer-vote-sink.ts.md:14-24
-- Votes through recordGpsEvent, about one GPS fix each, no rigid re-anchor, outlier trim can reject: GpsPlusSlamJs_AppFramework/src/ar/qr/qr-gps-vote.ts.md:3-9
+- Tour viewer: a wrong saved code pulls for minutes: GpsPlusSlamJs_TourViewer/src/qr-vote-keep-alive.ts.md:101-111
+- Votes through recordGpsEvent, about one GPS fix each, no rigid re-anchor: GpsPlusSlamJs_AppFramework/src/ar/qr/qr-gps-vote.ts.md:3-9
 - Tour viewer feeds code votes into fusion: GpsPlusSlamJs_TourViewer/src/qr-vote-keep-alive.ts:36-39,201-210
 - Start page and "Start the tour" first; places nothing until code recognised and votes corrected placement; 10 s GPS-only offer; no measured code = GPS at once and says so: GpsPlusSlamJs_TourViewer/README.md:29-34,152-162
 - Keep-alive: re-votes after every device fix, 120 s hold, 120 s linear fade: GpsPlusSlamJs_TourViewer/src/qr-vote-keep-alive.ts.md:5-9,17-20; GpsPlusSlamJs_TourViewer/src/qr-viewer-mode.ts:120,127,260-263
-- 16 votes per lock; simulation with exact odometry, no GPS noise, 30 m ring, soft trim; 0.27-0.28 m at 900 s vs 0.31-0.37 m for 8; reversers: GpsPlusSlamJs_TourViewer/src/qr-viewer-mode.ts:100-112
+- 16 votes per lock and what the number trades: GpsPlusSlamJs_TourViewer/src/qr-viewer-mode.ts:100-112
 - Design guidance (marker for instant precision, GPS for roughly-placed stable content, local frame for user content): README.md:54; GpsPlusSlamJs_AppFramework/README.md:60,69
 - Apache-2.0 repo, closed core: LICENSE; README.md:11
 - Links: https://gps.csutil.com/starter/ (200), https://gps.csutil.com/tour/ (200), https://github.com/cs-util-com/location-based-webxr (200)

@@ -48,7 +48,7 @@ The public files name the model and what the closed part protects. CLA section 2
 
 - **Can:** everything in the framework and the apps. That covers the WebXR session handling, the sensor wiring, rendering, storage, record and replay, the QR code pose solving (plain JavaScript in the framework; detection uses the browser's `BarcodeDetector`), the tour format and every user interface.
 - **Can:** what goes into the core and what you do with its result. The core is used through its published API: you decide which observations to feed it and how to apply the matrix it returns. The tour viewer, for example, feeds synthetic observations from a printed QR code through the same action as the phone's GPS fixes.
-- **Cannot:** see or change the alignment code inside the core package, or tune it beyond the switches its published API exposes (the tour viewer, for example, sets the core's softer outlier setting).
+- **Cannot:** see or change the alignment code inside the core package, or tune it beyond the switches its published API exposes.
 - **Cannot** swap the core out with a setting. The framework's store factory imports the core's reducers and its key check directly, so another alignment means a fork of the framework. Apache 2.0 permits forking the open code.
 
 ## What the deployed apps send
@@ -74,7 +74,6 @@ sources (paths at main of cs-util-com/location-based-webxr unless marked "core";
 - Expiry: core dist/licensing/community-license-key.js line 2, token part 1 base64url-decoded = {"type":"community","exp":1829406092}; node -e "console.log(new Date(1829406092e3).toISOString())" = 2027-12-21T16:21:32.000Z
 - Core 1.31.1 is the current npm release: `npm view gps-plus-slam-js version` = 1.31.1 (2026-12-21)
 - QR pose solving pure JS: GpsPlusSlamJs_AppFramework/README.md:24; detection native BarcodeDetector: GpsPlusSlamJs_AppFramework/src/ar/qr/qr-frontend.ts.md:3-5
-- Tuning switches in the core API, set by the tour viewer: GpsPlusSlamJs_TourViewer/src/viewer-vote-sink.ts.md:20-24 (VIEWER_SOFT_TRIM keys)
 - Tour viewer feeds QR votes via the same action as GPS fixes: GpsPlusSlamJs_AppFramework/src/ar/qr/qr-gps-vote.ts.md:3-9; GpsPlusSlamJs_TourViewer/src/qr-vote-keep-alive.ts:36-39,201
 - Store factory imports core reducers and key check: GpsPlusSlamJs_AppFramework/src/state/create-slam-app-store.ts:31,42,514
 - Sentry error reports, third-party map and tour loads, what is stripped: GpsPlusSlamJs_Landing/legal/index.html:261 (Tour Viewer section), 293-312 (its error reports), 379 and 398 (Recorder and its error reports); map demo section 471; error reporting started in GpsPlusSlamJs_TourViewer/src/main.ts, GpsPlusSlamJs_TourViewer/src/editor/edit-main.ts:349, GpsPlusSlamJs_TourViewer/src/characters/maker-main.ts:69, GpsPlusSlamJs_OsmDemo/src/main.ts:316, GpsPlusSlamJs_RecorderApp/src/main.ts:20-23
