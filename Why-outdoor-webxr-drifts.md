@@ -29,9 +29,9 @@ How fast does it improve? The framework README deliberately quotes no single con
 
 ## How a correction reaches the screen
 
-Since framework 1.32.0 (2026-11-24) an app switches the alignment on with one call, `enableArWorldGroupAlignment`, and it is then applied in one place: the matrix of `arWorldGroup`, the group that holds the camera and the AR content. Every alignment change, large or small, is copied into that matrix in the frame it arrives. The framework does not ease it, so the camera and everything in the group move together, and nothing in the group slides against the rest while you look at it. An app that wants smoothing adds it itself; the recorder app does this for its live AR view.
+An app switches the alignment on with one call, `enableArWorldGroupAlignment`. It is then applied in one place: the matrix of `arWorldGroup`, the group that holds the camera and the AR content. Since framework 1.32.0 (2026-11-24) every alignment change, large or small, is copied into that matrix in the frame it arrives. The framework does not ease it, so the camera and everything in the group move together, and nothing in the group slides against the rest while you look at it. An app that wants smoothing adds it itself; the recorder app does this for its live AR view.
 
-Single objects get one more rule. An object placed with `createGpsAnchor` holds its pose while any part of it is on screen and takes its own remaining correction once it is out of view. Small differences are left alone: by default anything under about 2 m, and more for an object further away. The exceptions, where it corrects at once, are a code lock, a tracking reset and the first placement of an anchor created with `skipBootstrap`.
+Single objects get one more rule. An object placed with `createGpsAnchor` holds its pose while any part of it is on screen and takes its own remaining correction once it and its new place are out of view. Small differences are left alone: by default anything under about 2 m, and more for an object further away. The exceptions, where it corrects at once, are a code lock, a tracking reset and the first placement of an anchor created with `skipBootstrap`.
 
 ## What a printed code adds
 
